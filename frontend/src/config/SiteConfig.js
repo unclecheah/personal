@@ -50,32 +50,6 @@ export const SiteConfig = Object.freeze({
 		]
 	},
 
-	cv: {
-		eyebrow: "CV",
-		title: "The short version.",
-		intro: "A friendly overview for now. Detailed dates, qualifications, and a downloadable CV can be added once the final content is ready.",
-		sections: [
-			{
-				title: "Current work",
-				subtitle: "Polytechnic lecturer",
-				description: "Teaching technical subjects, mentoring students, and helping project teams turn requirements into workable solutions.",
-				points: ["Teaching and learning support", "Final-year and internship mentoring", "Industry project collaboration"]
-			},
-			{
-				title: "Topics I return to",
-				subtitle: "Technology, mathematics, and explanation",
-				description: "I am especially interested in the places where mathematical ideas become useful tools.",
-				points: ["Computer graphics and modelling", "Programming physics", "Cryptography and applied mathematics"]
-			},
-			{
-				title: "Personal projects",
-				subtitle: "Small tools and useful experiments",
-				description: "Web projects for choir music and photography, along with experiments in graphics, document tools, and teaching resources.",
-				points: []
-			}
-		]
-	},
-
 	hero: {
 		eyebrow: "Welcome to my corner",
 		imageSrc: "images/hero-desk.png",
