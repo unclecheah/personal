@@ -8,7 +8,6 @@ import { BlogPage } from "../pages/BlogPage.js";
 import { ArticlePage } from "../pages/ArticlePage.js";
 import { BlogService } from "../services/BlogService.js";
 import { CvService } from "../services/CvService.js";
-import { SamplePosts } from "../data/SamplePosts.js";
 
 export class AppController {
 	constructor({ root, config, blogService = null, cvService = new CvService() }) {
@@ -20,7 +19,7 @@ export class AppController {
 		this.config = config;
 		this.theme = new ThemeController();
 		this.shell = new AppShell(config);
-		this.blogService = blogService ?? new BlogService(SamplePosts);
+		this.blogService = blogService ?? new BlogService();
 		this.cvService = cvService;
 		this.router = null;
 	}
@@ -37,10 +36,7 @@ export class AppController {
 		return new PageRouter({
 			outlet: this.shell.getOutlet(),
 			routes: {
-				"/": async () => {
-					const posts = await this.blogService.getPosts();
-					return new HomePage(this.config, posts).render();
-				},
+				"/": () => this.createHomePage(),
 				"/about": () => new AboutPage(this.config.about).render(),
 				"/cv": async () => {
 					const cv = await this.cvService.getCv();
@@ -59,6 +55,16 @@ export class AppController {
 			],
 			onChange: (path, page) => this.handleRouteChange(path, page)
 		});
+	}
+
+	async createHomePage() {
+		let posts = null;
+		try {
+			posts = await this.blogService.getPosts();
+		} catch {
+			// The rest of the homepage is available even if the blog is down.
+		}
+		return new HomePage(this.config, posts).render();
 	}
 
 	handleRouteChange(path, page) {

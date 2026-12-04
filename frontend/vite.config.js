@@ -1,10 +1,12 @@
 import { defineConfig } from "vite";
 
-const apiProxy = {
-	"/api/": "http://127.0.0.1:8000"
+const phpServer = "http://127.0.0.1:8000";
+const phpProxy = {
+	"/api/": phpServer,
+	"/uploads/blog/": phpServer
 };
 
 export default defineConfig({
-	server: { proxy: apiProxy },
-	preview: { proxy: apiProxy }
+	server: { proxy: phpProxy },
+	preview: { proxy: phpProxy }
 });

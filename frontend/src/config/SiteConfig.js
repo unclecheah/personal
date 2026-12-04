@@ -9,7 +9,7 @@ export const SiteConfig = Object.freeze({
 		previewCount: 2,
 		eyebrow: "From the blog",
 		title: "Notes from things I'm learning and making.",
-		intro: "For now, these are sample entries that show how the blog will feel. Real articles and individual post pages will come next."
+		intro: "Notes on teaching, small projects, and what I learn along the way."
 	},
 
 	projects: [

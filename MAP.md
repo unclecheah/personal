@@ -2,7 +2,30 @@
 
 The site introduces Andrew Cheah, presents his CV and interests, and links to the CD Choir and photo gallery websites. It currently runs in the browser as a Vite app. JavaScript classes build the pages with jQuery, Sass provides the styles, and Bootstrap Icons supplies the icons.
 
-The CV is loaded at runtime through a PHP endpoint. The frontend and PHP API share the same public origin in production. The MySQL-backed blog and editor are future work.
+The CV and blog pages load their content from PHP. The blog API reads published posts from MySQL or MariaDB. The frontend and PHP API share the same public origin in production.
+
+## Shared-host directory structure
+
+These are the two top-level folders deployed for the main site. `public_html/` is the document root assigned by the host. `unclecheah/` sits alongside it and holds the site’s PHP code and editable content.
+
+```text
+public_html/
+├── index.html                   From frontend/dist/
+├── assets/                      From frontend/dist/
+├── images/                      From frontend/dist/
+├── api/
+│   ├── cv.php
+│   └── blog.php
+└── uploads/
+    └── blog/                    Published blog images, when added
+unclecheah/
+├── backend/
+│   ├── config/
+│   │   └── database.php         Created from the example on each environment
+│   └── src/                     CV reader, blog repository, and block validation
+└── content/
+    └── cv.json
+```
 
 ## Startup and navigation
 
@@ -31,19 +54,28 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `AGENTS.md` | Project goals, coding conventions, confirmation requirements, and planned development. |
 | `MAP.md` | Architecture, file responsibilities, development commands, and proposed next steps. |
-| `.gitignore` | Ignores dependencies, build output, and local environment files. Allows `.env.example`. |
+| `.gitignore` | Ignores dependencies, build output, local environment files, and the real database config. |
 | `frontend/index.html` | HTML entry, site metadata, `#app` mount point, and JavaScript entry reference. |
 | `frontend/package.json` | Dependencies and npm commands for development, building, previewing, and testing. |
 | `frontend/package-lock.json` | Locked dependency versions used by `npm ci`. |
-| `frontend/vite.config.js` | Forwards `/api/` requests to the local PHP server in development and preview. |
+| `frontend/vite.config.js` | Forwards `/api/` and `/uploads/blog/` requests to the local PHP server in development and preview. |
 | `frontend/src/main.js` | Imports Sass and Bootstrap Icons, then starts the app. |
 
-### PHP and runtime content
+### PHP, runtime content, and database
 
 | File | Responsibility |
 | --- | --- |
 | `public_html/api/cv.php` | Public endpoint that serves the latest CV JSON with no-store caching. Returns an error if the content file is unreadable or malformed. |
+| `public_html/api/blog.php` | Public read-only JSON endpoint for published post summaries and individual posts. |
 | `unclecheah/backend/src/CvContent.php` | Reads and checks the syntax of the JSON file. |
+| `unclecheah/backend/src/BlogRepository.php` | Queries published posts, tags, and media through PDO and builds the public response. |
+| `unclecheah/backend/src/BlogContent.php` | Validates ordered article blocks and resolves image references to site-relative paths. |
+| `unclecheah/backend/config/database.example.php` | Template for the private `database.php` connection settings. |
+| `unclecheah/backend/database/001_create_blog_tables.sql` | Creates the blog posts, categories, tags, post-tag links, and media tables. |
+| `unclecheah/backend/tests/blog_schema_smoke.php` | Verifies the schema with a sample article in a transaction and rolls back the fixture rows. |
+| `unclecheah/backend/tests/blog_api_smoke.mjs` | Checks the public blog endpoint over HTTP using the sample database. |
+| `unclecheah/backend/tests/fixtures/blog_api.sql` | Seed data for an empty test database, including a post with inline media, a draft, and a future post. |
+| `unclecheah/backend/tests/fixtures/paper-arrow.png` | Graph-paper diagram used as the test post’s cover and inline image. |
 | `unclecheah/content/cv.json` | The editable CV introduction, sections, and bullet points. Uploaded separately from the frontend build. |
 
 ### Application, configuration, and data (`frontend/src/`)
@@ -54,8 +86,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `app/PageRouter.js` | Handles hash changes, matches static and dynamic routes, and mounts pages or route status messages. |
 | `app/ThemeController.js` | Applies `cosy-dark` or `cosy-light` through `data-theme` on the document root. |
 | `config/SiteConfig.js` | Holds branding, default theme, navigation, hero, project links, About copy, and blog listing settings. |
-| `data/SamplePosts.js` | Supplies two sample posts with slugs, metadata, optional cover images, and paragraph text. |
-| `services/BlogService.js` | Lists posts or finds one by slug through an async interface backed by in-memory data. This is the integration point for a future blog API. |
+| `services/BlogService.js` | Fetches post summaries and individual articles from `/api/blog.php`. Maps a missing article to the article not found state. |
 | `services/CvService.js` | Fetches and validates the CV data at runtime. |
 
 ### Pages (`frontend/src/pages/`)
@@ -66,7 +97,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `AboutPage.js` | Renders the biography introduction and interest cards. |
 | `CvPage.js` | Renders the CV introduction and its sections as wide information cards. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
-| `ArticlePage.js` | Renders article metadata, optional cover artwork or fallback icon, body paragraphs, and return links. Handles missing articles. |
+| `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
 
 ### Components (`frontend/src/components/`)
 
@@ -76,7 +107,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `SiteHeader.js` | Renders the brand and main navigation, including the active and disabled states. |
 | `SiteFooter.js` | Displays the configured signature and copyright year. |
 | `HomeHero.js` | Renders the greeting, tagline, interests, action links, and hero artwork. |
-| `BlogPreviewList.js` | Displays the first configured number of posts in their supplied order, using compact cards. |
+| `BlogPreviewList.js` | Displays compact cards in API order and shows a local message if the blog API is unavailable. |
 | `BlogPostCard.js` | Renders compact or full cards with a cover image or icon. Links to articles when there is a slug and shows tags on full cards. |
 | `ProjectLinks.js` | Groups the project cards and supplies an empty state. |
 | `ProjectCard.js` | Renders a project as a card. Valid HTTP(S) URLs open in a new tab with opener protection. |
@@ -110,41 +141,149 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `public/images/project-photos.png` | Photo gallery card artwork. |
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |
 | `tests/CvRoute.test.js` | Checks runtime CV loading, refreshed content, and error handling at the CV route. |
+| `tests/BlogRoute.test.js` | Checks blog requests, ordered article blocks, and empty, unavailable, and missing-post states. |
 | `tests/ThemeController.test.js` | Checks the default theme, switching themes, and rejection of unsupported themes. |
 
-## Development commands
+## Local testing and deployment
 
-Start the local PHP server from the repository root in one terminal. This serves the same `public_html/` PHP entry point that will run on the host.
+### Start the local PHP server
+
+Open a terminal at the repository root and run the command below. Leave this terminal running while you test the site. The PHP server uses the local `public_html/` as its document root and reads the same relative `unclecheah/` path as on the host.
 
 ```powershell
 php -S 127.0.0.1:8000 -t public_html
 ```
 
-Run the frontend commands from `frontend/` in another terminal.
+Open `http://127.0.0.1:8000/api/cv.php` to check that PHP returns the CV JSON.
 
-| Command | Purpose |
+### Start the local frontend
+
+Open a second terminal at the repository root. Install dependencies on first setup or when the lockfile changes, then start Vite.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints and choose **CV**. Vite forwards `/api/cv.php` to PHP on port `8000`. Edit `unclecheah/content/cv.json` and refresh the CV page to check the change.
+
+To test the built frontend, run `npm run build` and then `npm run preview` from `frontend/` with PHP still running. Preview forwards the same API request. Run `npm test` from `frontend/` at any time to run the automated tests independently of the local servers.
+
+### Deploy to the shared host
+
+1. From `frontend/`, run `npm run build` to generate `frontend/dist/`.
+2. Upload the **contents** of `frontend/dist/` and local `public_html/` into the existing `public_html/` on the host. Merge the uploads so `index.html`, `assets/`, `images/`, and `api/` sit directly inside the host’s `public_html/`.
+3. Upload `unclecheah/` alongside the host’s `public_html/`, keeping `backend/` and `content/` inside it. The PHP endpoint requires PHP 7.4 or later and permission to read the sibling folder. Check filesystem permissions and `open_basedir` if PHP cannot read it.
+4. On the deployed domain, open `/api/cv.php` to confirm that PHP returns JSON, then open `/#/cv` to confirm the frontend displays it.
+
+For later frontend releases, upload the new `dist/` contents and preserve `api/`. For a CV-only update, upload `unclecheah/content/cv.json` and refresh the CV page. No frontend rebuild is needed for that edit.
+
+### Test on a subdomain with an assigned document root
+
+Find the document root assigned to the subdomain in the hosting panel. Upload the same two sets of public files into that folder, then check `/api/cv.php` and `/#/cv` on the subdomain. The PHP endpoint looks for `unclecheah/` alongside the assigned root. If the subdomain’s root and the main site’s `public_html/` have the same parent, they share the same `unclecheah/` folder and a CV edit affects both sites. Use the existing CV for that test when you want to leave the live content as it is.
+
+## Blog database setup
+
+### `body_json` format
+
+Store the article body in `blog_posts.body_json` as a JSON array. Each array item is a block, and the page displays the blocks in array order. Use `[]` for an empty body.
+
+| `type` | Required fields | Optional fields | Display |
+| --- | --- | --- | --- |
+| `paragraph` | `text` as a string | | A paragraph |
+| `heading` | `text` as a string | | A level-two heading (`h2`) |
+| `image` | `mediaId` as a positive integer matching `blog_media.id`, and `alt` as a string | `caption` as a string, or `null` | An inline image with a caption when supplied |
+
+Use plain text for `text`, `alt`, and `caption`. Write descriptive alt text for images that convey information, and use `""` for purely decorative images. The database checks that the body is an array, and PHP validates the individual blocks when serving the article.
+
+This example assumes the diagram’s row in `blog_media` has ID `17`. Use the actual ID from your database.
+
+```json
+[
+	{
+		"type": "paragraph",
+		"text": "Turn a paper arrow a quarter turn around the origin."
+	},
+	{
+		"type": "image",
+		"mediaId": 17,
+		"alt": "Two arrows on graph paper, one pointing right and one pointing up.",
+		"caption": "The same arrow before and after a 90° turn."
+	},
+	{
+		"type": "heading",
+		"text": "Describe the move"
+	},
+	{
+		"type": "paragraph",
+		"text": "Now use a matrix to describe the same move."
+	}
+]
+```
+
+The API returns the array as `content`. For each image, it adds `imageSrc`, `width`, and `height` from `blog_media`. In the database, store the image reference as `mediaId` and keep its file path and dimensions in `blog_media`.
+
+### Cover image and inline images
+
+`blog_posts.cover_media_id` controls the image at the top of the article and on its preview cards. An `image` block in `body_json` places an image at that point in the article. The paper-arrow fixture uses the same media ID for both so it exercises both placements. To display the diagram only inline, keep its `image` block and choose a different cover or set `cover_media_id` to `NULL`. A post without a cover uses the default icon.
+
+### Create the tables locally
+
+1. Create an empty local database such as `personal_blog_test` and select it in your database tool.
+2. Import `unclecheah/backend/database/001_create_blog_tables.sql` once. In phpMyAdmin, select the database and use **Import**. In the `mariadb` or `mysql` client started from the repository root, select the database and run `SOURCE unclecheah/backend/database/001_create_blog_tables.sql`.
+3. Run `SHOW TABLES;` to check for `blog_categories`, `blog_media`, `blog_post_tags`, `blog_posts`, and `blog_tags`.
+
+The schema was tested on MariaDB 10.4.32 and 13.0.2. Use MySQL 8.0.16 or later for enforced `CHECK` constraints. The PHP API sets its database connection time zone to UTC. Use UTC for loading or editing publication dates as well. [MySQL check constraints](https://dev.mysql.com/doc/refman/8.0/en/create-table-check-constraints.html)
+
+### Rerun the schema test
+
+From the repository root, point the test at the disposable database. Set `BLOG_TEST_PASSWORD` in the environment if the account requires a password.
+
+```powershell
+$env:BLOG_TEST_DSN = 'mysql:host=127.0.0.1;port=3306;dbname=personal_blog_test;charset=utf8mb4'
+$env:BLOG_TEST_USER = 'your_local_test_user'
+php unclecheah/backend/tests/blog_schema_smoke.php
+```
+
+The test checks draft visibility under a publish-only query, publication requirements, unique slugs, tag links, and the text–image–text order. It rolls back the sample rows after the run.
+
+## PHP blog API
+
+Copy `unclecheah/backend/config/database.example.php` to `database.php` in the same directory and fill in the DSN, username, and password for the selected database. Create the file separately in each environment. Keep it under `unclecheah/backend/config/`, outside the document root. PHP needs `PDO_MYSQL`. The public endpoint only needs `SELECT` access to the blog tables.
+
+| Request | Result |
 | --- | --- |
-| `npm ci` | Install the locked dependencies. |
-| `npm run dev` | Start the Vite development server. |
-| `npm test` | Run the Node test suite. |
-| `npm run build` | Generate the production frontend under `frontend/dist/`. |
-| `npm run preview` | Serve an existing production build locally. |
+| `GET /api/blog.php` | Array of summaries sorted newest first. Each has `slug`, `title`, `excerpt`, `category`, `tags`, `imageSrc`, and `publishedAt`. An empty blog returns `[]`. |
+| `GET /api/blog.php?slug=teaching-rotation-with-a-paper-arrow` | One summary plus `content`, the ordered array of paragraph, heading, and image blocks. |
 
-Open the Vite URL printed in the terminal and navigate to `#/cv`. Both `dev` and `preview` send `/api/cv.php` to the local PHP server. The Node tests use a simulated response and can run independently.
+Drafts and future-dated articles are excluded from both requests. A valid but unavailable slug returns `404`. Slugs may contain lowercase letters, digits, and single hyphens between words. Invalid slugs return `400`, non-GET requests return `405`, and server errors return a generic `500` JSON response.
 
-## Shared-host deployment
+For a published image, place the file under `public_html/uploads/blog/` and set `blog_media.storage_path` relative to that directory. For example, `teaching/paper-arrow.png` becomes `uploads/blog/teaching/paper-arrow.png` in the API response. Use alphanumeric names with hyphens or underscores and one supported image extension (`jpg`, `jpeg`, `png`, `webp`, `avif`, or `gif`). Draft image files belong outside the public directory. Files placed under `uploads/blog/` have their own public URLs independently of the post’s publication status.
 
-The repository mirrors the PHP and content paths under the hosting account’s home directory. Deploy `public_html/api/cv.php` and `unclecheah/` to those same relative locations. Place the contents of `frontend/dist/` in `public_html/` alongside `api/`. Keep the PHP entry point in place when updating the frontend assets.
+### Load the sample blog and test locally
 
-The host needs PHP 7.4 or later, and PHP running under `public_html/` must be able to read the sibling `unclecheah/` directory. Check the host’s filesystem permissions and any `open_basedir` restriction before deployment.
+1. Import the schema first, then `unclecheah/backend/tests/fixtures/blog_api.sql`, into a fresh disposable database. Point the local `database.php` at that database.
+2. From the repository root, copy the fixture image to the path used by the API.
 
-To update the CV, replace `unclecheah/content/cv.json` and refresh `#/cv`. Each visit fetches the JSON from the same endpoint. To check this locally against a built frontend, run `npm run build` once, start `npm run preview` with PHP running, and edit the JSON while preview stays open.
+	```powershell
+	New-Item -ItemType Directory -Force 'public_html/uploads/blog/fixtures'
+	Copy-Item -LiteralPath 'unclecheah/backend/tests/fixtures/paper-arrow.png' -Destination 'public_html/uploads/blog/fixtures/paper-arrow.png'
+	```
+
+3. Start PHP and Vite as described above. Open `/#/blog` on the Vite URL. The listing should show **Teaching rotation with a paper arrow** followed by **Sketch first, code second**. Open the first post to see the diagram and caption between the opening paragraph and the next heading. The draft and future-dated post stay out of the list.
+
+With PHP running against the fixture database, run the API test from the repository root.
+
+```powershell
+node --test unclecheah/backend/tests/blog_api_smoke.mjs
+```
+
+Set `BLOG_API_TEST_URL` to the local Vite origin to run the same test through the development or preview proxy.
 
 ## Suggested next steps
 
-1. **Define the blog data model using one real article as a fixture.** Include a slug, title, excerpt, draft or published status, and publication date. Store the body as ordered blocks, starting with paragraphs, headings, and images with alt text and optional captions. The current article renderer supports paragraphs and a separate cover, so the fixture will show how inline images should work.
-2. **Confirm the shared host setup before choosing a schema and deployment layout.** Check PHP and MySQL versions, upload limits, and where database credentials can be kept outside `/public_html`. Test the eventual frontend and API on the same origin in a production-like setup.
-3. **Build the public read-only blog API and connect it through `BlogService`.** Keep the `getPosts()` and `getPost(slug)` interface. Add checks for missing articles, drafts staying private, and API failures as each path is implemented.
-4. **Build the editor after the public article flow works.** Add sign-in, draft editing, block reordering, validated image uploads, preview, and publishing in stages.
+1. **Confirm the shared host setup before deploying the blog.** Check the database and PHP versions, upload limits, and where database credentials can be kept outside `/public_html`.
+2. **Build the editor.** Add sign-in, draft editing, block reordering, validated image uploads, preview, and publishing in stages.
 
 Update this map when a file’s responsibility, route, data source, or deployment path changes.

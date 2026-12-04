@@ -62,10 +62,32 @@ export class ArticlePage {
 
 	createBody() {
 		const $body = $("<div>", { class: "article-page__body" });
-		for (const paragraph of this.post.content ?? []) {
-			$body.append($("<p>", { text: paragraph }));
+		for (const block of this.post.content ?? []) {
+			$body.append(this.createBlock(block));
 		}
 		return $body;
+	}
+
+	createBlock(block) {
+		if (typeof block === "string") return $("<p>", { text: block });
+		switch (block.type) {
+			case "paragraph": return $("<p>", { text: block.text });
+			case "heading": return $("<h2>", { text: block.text });
+			case "image": return this.createFigure(block);
+			default: throw new Error("Unknown article block.");
+		}
+	}
+
+	createFigure(block) {
+		const baseUrl = import.meta.env?.BASE_URL ?? "/";
+		const $image = $("<img>", {
+			src: `${baseUrl}${block.imageSrc}`,
+			alt: block.alt,
+			loading: "lazy"
+		}).attr({ width: block.width, height: block.height });
+		const $figure = $("<figure>", { class: "article-page__figure" }).append($image);
+		if (block.caption) $figure.append($("<figcaption>", { text: block.caption }));
+		return $figure;
 	}
 
 	createBackLink(label = "All notes") {

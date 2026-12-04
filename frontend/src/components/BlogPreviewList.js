@@ -3,7 +3,7 @@ import { BlogPostCard } from "./BlogPostCard.js";
 
 export class BlogPreviewList {
 	constructor(posts = [], limit = 2) {
-		this.posts = posts.slice(0, limit);
+		this.posts = posts?.slice(0, limit) ?? null;
 	}
 
 	render() {
@@ -14,6 +14,9 @@ export class BlogPreviewList {
 	}
 
 	createList() {
+		if (this.posts === null) {
+			return $("<p>", { class: "home-section__empty", text: "Blog posts are temporarily unavailable." });
+		}
 		if (!this.posts.length) {
 			return $("<p>", { class: "home-section__empty", text: "No posts yet." });
 		}
