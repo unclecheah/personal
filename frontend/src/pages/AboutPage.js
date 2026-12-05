@@ -8,7 +8,7 @@ export class AboutPage {
 	}
 
 	render() {
-		return $("<section>", { class: "content-page", "aria-labelledby": "about-title" }).append(
+		return $("<section>", { class: "content-page about-page", "aria-labelledby": "about-title" }).append(
 			this.createIntro(),
 			this.createCards()
 		)[0];

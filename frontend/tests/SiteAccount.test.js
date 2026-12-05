@@ -75,6 +75,7 @@ test("failed sign-in keeps the dialog open and sign-in and sign-out update the s
 	const page = document.querySelector("article");
 	const actions = page.querySelector("[data-blog-editor-actions]");
 	const dialog = document.querySelector("dialog");
+	assert.equal(dialog.querySelector("img").getAttribute("src"), document.querySelector(".site-header__logo").getAttribute("src"));
 	accountButton().click();
 	assert.equal(dialog.open, true);
 	assert.equal(dialog.dataset.authTheme, "light");

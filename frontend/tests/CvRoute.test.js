@@ -36,6 +36,11 @@ test("the CV route fetches current content each time it opens", async t => {
 	assert.equal(document.querySelector("main h1").textContent, cv.title);
 	assert.deepEqual([...document.querySelectorAll("main h2")].map(el => el.textContent),
 		cv.sections.map(section => section.title));
+	const rows = [...document.querySelectorAll(".cv-page .info-card--wide")];
+	assert.deepEqual(rows.map(row => row.querySelector(".info-card__body p").textContent),
+		cv.sections.map(section => section.description));
+	assert.deepEqual(rows.map(row => [...row.querySelectorAll(".info-card__body li")].map(item => item.textContent)),
+		cv.sections.map(section => section.points ?? []));
 
 	content = { ...cv, title: "Updated CV title" };
 	dom.reconfigure({ url: "http://localhost/#/about" });

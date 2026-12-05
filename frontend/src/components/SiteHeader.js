@@ -13,12 +13,17 @@ export class SiteHeader {
 	}
 
 	createBrand() {
+		const logo = this.config.logoUrl
+			? $("<img>", { class: "site-header__logo", src: this.config.logoUrl, alt: "" }).attr({ width: 76, height: 76 })
+			: null;
 		return $("<a>", {
 			class: "site-header__brand",
 			href: "#/",
-			"data-route": "/",
-			text: this.config.siteName
-		});
+			"data-route": "/"
+		}).append(
+			logo,
+			$("<span>", { text: this.config.siteName })
+		);
 	}
 
 	createNavigation() {

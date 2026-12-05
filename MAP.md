@@ -104,7 +104,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `app/SiteAccount.js` | Tracks the auth session, updates the header, opens the sign-in dialog, and reports permission changes to the current route. |
 | `app/PageRouter.js` | Handles hash changes, matches static and dynamic routes, and mounts pages or route status messages. |
 | `app/ThemeController.js` | Applies `cosy-dark` or `cosy-light` through `data-theme` on the document root. |
-| `config/SiteConfig.js` | Holds branding, default theme, navigation, hero, project links, About copy, and blog listing settings. |
+| `config/SiteConfig.js` | Holds the site name, shared logo URL, default theme, navigation, hero, project links, About copy, and blog listing settings. |
 | `services/BlogService.js` | Fetches post summaries and individual articles from `/api/blog.php`. Maps a missing article to the article not found state. |
 | `services/BlogEditorService.js` | Calls the protected editor endpoints through the same auth client and refreshes the session after access errors. |
 | `services/CvService.js` | Fetches and validates the CV data at runtime. |
@@ -115,7 +115,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `HomePage.js` | Composes the hero, compact blog previews, and external project cards. |
 | `AboutPage.js` | Renders the biography introduction and interest cards. |
-| `CvPage.js` | Renders the CV introduction and its sections as wide information cards. |
+| `CvPage.js` | Renders the CV introduction and its sections as rows that stack on narrow screens. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
 | `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
 | `ManageBlogPage.js` | Lists posts with their publication status and an Edit action for each. |
@@ -126,7 +126,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | File | Responsibility |
 | --- | --- |
 | `AppShell.js` | Creates the persistent header, skip link, main content outlet, and footer. |
-| `SiteHeader.js` | Renders the brand, main navigation, and a single Sign in or Sign out button. |
+| `SiteHeader.js` | Renders the site name and logo as one home link, the main navigation, and the sign-in or sign-out button. |
 | `BlogEditorActions.js` | Provides editor paths, action links, and publication status labels. |
 | `BlogEditorField.js` | Builds labelled editor fields and category or media selectors. |
 | `BlogBlockEditor.js` | Adds, removes, moves, and serializes the paragraph, heading, and image blocks in display order. |
@@ -137,7 +137,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `ProjectLinks.js` | Groups the project cards and supplies an empty state. |
 | `ProjectCard.js` | Renders a project as a card. Valid HTTP(S) URLs open in a new tab with opener protection. |
 | `PageIntro.js` | Renders a shared page introduction with a short label, title, and lead paragraph. |
-| `InfoCard.js` | Renders reusable About and CV cards with optional icons, subtitles, and bullet points. |
+| `InfoCard.js` | Renders the heading and the content of About cards and CV rows. Keeps descriptions and bullet points together. |
 
 ### Auth component (`frontend/src/components/auth/`)
 
@@ -148,7 +148,6 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `SignInForm.js` | Mounts the username and password fields and sign-in button. |
 | `_sign-in-dialog.scss` | Styles the dialog and backdrop, and loads the scoped form and overlay styles. |
 | `_sign-in.scss` | Supplies auth theme variables, floating labels, form controls, and feedback styles. |
-| `assets/uc-marble-sm.png` | Sign-in logo bundled by Vite with the site assets. |
 | `vendor/cubeOverlay/` | Spinner class and stylesheet used inside the dialog. |
 
 ### Styles (`frontend/src/styles/`)
@@ -157,7 +156,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `main.scss` | Sass entry point that loads all style partials. |
 | `_themes.scss` | Dark and light colour variables. |
-| `_base.scss` | Global sizing, typography, image, and keyboard-focus defaults. |
+| `_base.scss` | Global sizing, responsive title sizes, body typography, image, and keyboard-focus defaults. |
 | `_shell.scss` | Site container and skip-link layout. |
 | `_header.scss` | Branding, navigation states, and responsive header layout. |
 | `_site-action.scss` | Shared primary and secondary action styles. |
@@ -166,9 +165,9 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `_home.scss` | Homepage section layout, headings, and empty states. |
 | `_blog-preview.scss` | Compact blog preview list and card styles. |
 | `_project-card.scss` | Project card styles and responsive grid. |
-| `_content-page.scss` | Shared page layout, About card grid, and wide CV cards. |
-| `_blog-page.scss` | Blog listing grid and full-size post cards. |
-| `_article-page.scss` | Article headers, cover media, body text, and missing-article layout. |
+| `_content-page.scss` | Shared page introductions, About interest cards, and responsive CV rows. |
+| `_blog-page.scss` | Blog listing grid, short cover thumbnails, and post cards. |
+| `_article-page.scss` | Article headers, compact covers, readable body width, and missing-article layout. |
 | `_blog-editor.scss` | Responsive editor action placement, management list, and post form layout. |
 
 ### Assets and tests (`frontend/`)
@@ -176,6 +175,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | File | Responsibility |
 | --- | --- |
 | `public/images/hero-desk.png` | Homepage hero artwork, also used as a sample post cover. |
+| `public/images/uc-marble-sm.png` | Shared site logo used by the header and sign-in dialog. Vite copies it to `dist/images/`. |
 | `public/images/project-choir.png` | CD Choir card artwork. |
 | `public/images/project-photos.png` | Photo gallery card artwork. |
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |

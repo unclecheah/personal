@@ -17,8 +17,8 @@ dialogPrototype.close ??= function () {
 	this.dispatchEvent(new window.Event("close"));
 };
 
-function openDialog(t, signIn) {
-	const component = new SignInDialog(signIn);
+function openDialog(t, signIn, options) {
+	const component = new SignInDialog(signIn, options);
 	document.body.append(component.dialog);
 	t.after(() => component.dialog.remove());
 	component.open();
@@ -36,6 +36,7 @@ test("failed sign-in keeps the dialog open and clears the password and overlay",
 		started.resolve({ username, password });
 		await login.promise;
 	});
+	assert.equal(component.dialog.querySelector("img"), null);
 	const submitting = component.submitForm();
 	assert.deepEqual(await started.promise, { username: "test-admin", password: "test password" });
 	assert.equal(component.form.getAttribute("aria-busy"), "true");
@@ -57,11 +58,11 @@ test("failed sign-in keeps the dialog open and clears the password and overlay",
 
 test("the reusable dialog applies its theme locally and closes on successful sign-in", async t => {
 	let signedIn = false;
-	const component = openDialog(t, async () => { signedIn = true; });
+	const component = openDialog(t, async () => { signedIn = true; }, { logoUrl: "/images/example-logo.svg" });
 	component.setTheme("light");
 	assert.equal(component.dialog.dataset.authTheme, "light");
 	assert.equal(document.documentElement.hasAttribute("data-auth-theme"), false);
-	assert.match(component.dialog.querySelector("img").src, /\/auth\/assets\/uc-marble-sm\.png$/);
+	assert.equal(component.dialog.querySelector("img").getAttribute("src"), "/images/example-logo.svg");
 
 	await component.submitForm();
 	assert.equal(signedIn, true);

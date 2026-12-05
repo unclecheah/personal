@@ -4,15 +4,16 @@ import { SignInDialog } from "../components/auth/SignInDialog.js";
 const EDIT_PERMISSION = "blog.posts.edit";
 
 export class SiteAccount {
-	constructor(client) {
+	constructor(client, logoUrl) {
 		this.client = client;
+		this.logoUrl = logoUrl;
 		this.state = null;
 	}
 
 	start(header, onChange) {
 		this.header = header;
 		this.onChange = onChange;
-		this.dialog = new SignInDialog((username, password) => this.signIn(username, password));
+		this.dialog = new SignInDialog((username, password) => this.signIn(username, password), { logoUrl: this.logoUrl });
 		header.element.after(this.dialog.dialog);
 		header.accountButton.addEventListener("click", () => {
 			if (this.state?.authenticated) void this.signOut();

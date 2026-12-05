@@ -2,10 +2,8 @@ import { AuthRequestError } from "./AuthClient.js";
 import { mountSignInForm } from "./SignInForm.js";
 import { CubeOverlay } from "./vendor/cubeOverlay/cubeOverlay.js";
 
-const logoUrl = new URL("./assets/uc-marble-sm.png", import.meta.url).href;
-
 export class SignInDialog {
-	constructor(signIn) {
+	constructor(signIn, { logoUrl } = {}) {
 		this.signIn = signIn;
 		this.dialog = document.createElement("dialog");
 		this.dialog.className = "sign-in-dialog";
@@ -21,7 +19,9 @@ export class SignInDialog {
 				<p class="auth-feedback" role="status"></p>
 				<p class="auth-sr-only" data-auth-progress role="status"></p>
 			</div>`;
-		this.dialog.querySelector("img").src = logoUrl;
+		const logo = this.dialog.querySelector(".auth-logo");
+		if (logoUrl) logo.src = logoUrl;
+		else logo.remove();
 		this.panel = this.dialog.firstElementChild;
 		this.overlay = new CubeOverlay(this.panel);
 		this.form = mountSignInForm(this.dialog.querySelector("[data-auth-form-slot]"));

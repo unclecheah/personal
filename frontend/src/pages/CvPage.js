@@ -8,7 +8,7 @@ export class CvPage {
 	}
 
 	render() {
-		return $("<section>", { class: "content-page", "aria-labelledby": "cv-title" }).append(
+		return $("<section>", { class: "content-page cv-page", "aria-labelledby": "cv-title" }).append(
 			this.createIntro(),
 			this.createSections()
 		)[0];

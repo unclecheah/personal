@@ -1,9 +1,9 @@
 .article-page {
 	display: grid;
-	gap: clamp(1.5rem, 4vw, 2.5rem);
-	width: min(100%, 50rem);
+	gap: clamp(0.875rem, 2.25vw, 1.375rem);
+	width: min(100%, 46rem);
 	margin-inline: auto;
-	padding-block: clamp(1rem, 4vw, 3rem);
+	padding-block: clamp(0.5rem, 1.5vw, 1.25rem) 0.875rem;
 
 	&__back {
 		width: fit-content;
@@ -14,10 +14,10 @@
 		&:hover { color: var(--color-warm); }
 	}
 
-	&__header { max-width: 44rem; }
+	&__header { max-width: 42rem; }
 
 	&__category {
-		margin: 0 0 0.75rem;
+		margin: 0 0 0.4375rem;
 		color: var(--color-accent);
 		font-size: 0.8rem;
 		font-weight: 700;
@@ -25,30 +25,22 @@
 		text-transform: uppercase;
 	}
 
-	h1 {
-		margin: 0;
-		font-size: clamp(2.5rem, 7vw, 4.5rem);
-		line-height: 1.05;
-		letter-spacing: -0.04em;
-		overflow-wrap: anywhere;
-	}
-
 	&__excerpt {
-		margin: 1.25rem 0 0;
+		margin: 0.625rem 0 0;
 		color: var(--color-muted);
-		font-size: clamp(1.05rem, 2vw, 1.25rem);
+		font-size: 1rem;
 	}
 
 	&__tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 1.25rem 0 0;
+		gap: 0.375rem;
+		margin: 0.625rem 0 0;
 		padding: 0;
 		list-style: none;
 
 		li {
-			padding: 0.3rem 0.65rem;
+			padding: 0.2rem 0.5rem;
 			border: 1px solid var(--color-border);
 			border-radius: 99rem;
 			font-size: 0.78rem;
@@ -58,28 +50,37 @@
 	&__media {
 		display: grid;
 		place-items: center;
-		aspect-ratio: 16 / 9;
+		inline-size: min(100%, 36rem);
+		aspect-ratio: 9 / 4;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		border: 1px solid var(--color-border);
-		border-radius: 0.875rem;
+		border-radius: 0.625rem;
 		overflow: hidden;
 		background: var(--color-surface);
 		color: var(--color-warm);
-		font-size: clamp(3rem, 10vw, 5rem);
 
 		img {
 			width: 100%;
 			height: 100%;
-			object-fit: cover;
+			object-fit: contain;
+		}
+
+		&--placeholder {
+			inline-size: 3.5rem;
+			aspect-ratio: 1;
+			font-size: 1.5rem;
 		}
 	}
 
 	&__body {
 		display: grid;
-		gap: 1.25em;
-		font-size: clamp(1rem, 2vw, 1.12rem);
+		gap: 0.875em;
+		max-inline-size: 68ch;
+		font-size: 1rem;
+		line-height: 1.65;
 
 		> * { margin: 0; }
-		h2 { line-height: 1.25; }
+		h2 { font-size: 1.3125rem; line-height: 1.3; }
 	}
 
 	&__figure {
@@ -91,7 +92,6 @@
 .article-not-found {
 	max-width: 42rem;
 
-	h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.05; }
 	p:not(.page-intro__eyebrow) { margin: 0; color: var(--color-muted); }
 	a { width: fit-content; color: var(--color-accent); text-decoration: none; }
 }

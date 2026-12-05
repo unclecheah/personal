@@ -1,13 +1,13 @@
 .blog-preview-list {
 	display: grid;
-	gap: 1.5rem;
+	gap: 0.875rem;
 }
 
 .blog-preview {
 	display: grid;
-	grid-template-columns: 8rem minmax(0, 1fr);
-	gap: 1.25rem;
-	padding-bottom: 1.5rem;
+	grid-template-columns: 7rem minmax(0, 1fr);
+	gap: 0.875rem;
+	padding-bottom: 0.875rem;
 	border-bottom: 1px solid var(--color-border);
 
 	&:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -27,9 +27,16 @@
 	}
 
 	&__details { min-width: 0; overflow-wrap: anywhere; }
-	h3 { margin: 0.4rem 0; font-size: 1.1rem; line-height: 1.4; }
+	h3 { margin: 0.25rem 0; font-size: 1.0625rem; line-height: 1.35; }
+	h3 a {
+		color: inherit;
+		text-decoration-color: var(--color-border);
+		text-underline-offset: 0.18em;
+
+		&:hover { color: var(--color-warm); text-decoration-color: currentColor; }
+	}
 	&__category { margin: 0; color: var(--color-accent); font-size: 0.75rem; }
-	&__excerpt { margin: 0; color: var(--color-muted); font-size: 0.95rem; }
+	&__excerpt { margin: 0; color: var(--color-muted); }
 }
 
 @media (max-width: 35rem) {

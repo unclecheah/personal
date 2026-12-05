@@ -59,7 +59,7 @@ export class ArticlePage {
 			}).attr({ width: 960, height: 540 }));
 		}
 
-		return $media.append($("<i>", {
+		return $media.addClass("article-page__media--placeholder").append($("<i>", {
 			class: `bi bi-${this.post.icon || "journal-text"}`
 		}));
 	}

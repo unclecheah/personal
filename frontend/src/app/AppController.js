@@ -27,7 +27,7 @@ export class AppController {
 		this.shell = new AppShell(config);
 		this.blogService = blogService ?? new BlogService();
 		this.cvService = cvService;
-		this.account = new SiteAccount(authClient);
+		this.account = new SiteAccount(authClient, config.logoUrl);
 		this.blogEditor = new BlogEditorService(authClient, () => this.account.refresh().catch(() => {}));
 		this.router = null;
 	}

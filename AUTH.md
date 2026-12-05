@@ -8,7 +8,8 @@ Each site has its own role settings, PHP sessions, and auth tables. The tables c
 
 | Path | Responsibility |
 | --- | --- |
-| `frontend/src/components/auth/` | Reusable frontend source. `AuthClient.js` handles the API and CSRF token. `SignInDialog.js`, `SignInForm.js`, and the Sass partials provide the dialog, form, and themes. The folder includes the logo and loading overlay. |
+| `frontend/src/components/auth/` | Reusable frontend source. `AuthClient.js` handles the API and CSRF token. `SignInDialog.js`, `SignInForm.js`, and the Sass partials provide the dialog, form, and themes. The folder includes the loading overlay. |
+| `frontend/public/images/uc-marble-sm.png` | The personal site's shared logo. `SiteConfig.logoUrl` supplies its URL to the site header and sign-in dialog. |
 | `frontend/src/app/SiteAccount.js` | Wires the dialog and account button to the site's header, session startup, and blog editor permissions. |
 | `public_html/api/auth/` | Thin PHP entry points for session state, login, logout, and the protected sample. |
 | `unclecheah/backend/auth/bootstrap.php` | Loads site config and wires PDO, session settings, and the auth classes. |
@@ -143,8 +144,8 @@ The runtime database account needs to read `auth_users`, update its password has
 
 ### Reuse auth in another site
 
-1. Copy `frontend/src/components/auth/` into the site's frontend. Vite bundles the logo referenced by `SignInDialog.js`. Add jQuery for the overlay, and load `auth/sign-in-dialog` from the site's Sass entry with `@use`.
-2. Create one `AuthClient` and call `getSession()` at startup to get the theme, session state, and CSRF token. Mount `SignInDialog.dialog` in the page and call `open()` from the site's sign-in button. Give the dialog an async callback that calls `client.login(username, password)` and updates the site from the returned session. Call `client.logout()` and refresh the session when the user signs out. `frontend/src/app/SiteAccount.js` shows the wiring for this site.
+1. Copy `frontend/src/components/auth/` into the site's frontend. Add jQuery for the overlay, and load `auth/sign-in-dialog` from the site's Sass entry with `@use`.
+2. Create one `AuthClient` and call `getSession()` at startup to get the theme, session state, and CSRF token. Give `SignInDialog` an async callback that calls `client.login(username, password)` and updates the site from the returned session. Pass an optional `{ logoUrl }` as the second argument to display the site's logo. Mount `SignInDialog.dialog` in the page, call `open()` from the site's sign-in button, and call `client.logout()` and refresh the session when the user signs out. `frontend/src/app/SiteAccount.js` shows the wiring for this site.
 3. Copy `public_html/api/auth/` and the private `unclecheah/backend/auth/` package. Set the public entry points' private path for the target host if its directory layout differs. Create the private config and sessions directory, import the auth migration, and define the target site's roles and permissions. Use `requirePermission()` to enforce them in PHP.
 
 ### Rerun the HTTP smoke test

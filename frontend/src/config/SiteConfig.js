@@ -1,5 +1,6 @@
 export const SiteConfig = Object.freeze({
 	siteName: "Andrew Cheah",
+	logoUrl: `${import.meta.env?.BASE_URL ?? "/"}images/uc-marble-sm.png`,
 	defaultTheme: "cosy-dark",
 	greeting: "Hi, I'm Andrew.",
 	tagline: "Teaching, tinkering, and making things.",

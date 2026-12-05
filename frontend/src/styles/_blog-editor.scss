@@ -3,7 +3,7 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 1rem 1.5rem;
+	gap: 0.625rem 1rem;
 
 	.blog-editor-actions { flex-shrink: 0; }
 }
@@ -18,7 +18,7 @@
 }
 
 .blog-editor {
-	gap: 1.5rem;
+	gap: 1.125rem;
 
 	&__posts {
 		display: grid;
@@ -52,6 +52,7 @@
 	}
 
 	&__fields { border: 0; margin: 0; padding: 0; }
+	&__body > h2 { margin: 0; font-size: 1.125rem; }
 	&__blocks:empty,
 	&__status:empty,
 	&__feedback:empty { display: none; }

@@ -7,12 +7,11 @@ export class InfoCard {
 	}
 
 	render() {
-		const $card = $("<article>", {
+		const $body = $("<div>", { class: "info-card__body" }).append(this.createDescription());
+		if (this.item.points?.length) $body.append(this.createList());
+		return $("<article>", {
 			class: `info-card ${this.className}`.trim()
-		}).append(this.createHeading(), this.createDescription());
-
-		if (this.item.points?.length) $card.append(this.createList());
-		return $card[0];
+		}).append(this.createHeading(), $body)[0];
 	}
 
 	createHeading() {

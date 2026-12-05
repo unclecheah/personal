@@ -61,6 +61,7 @@ test("article renders blocks in order with accessible inline media and plain tex
 			]
 		});
 	});
+	assert.ok(document.querySelector(".article-page__media--placeholder"));
 	const body = document.querySelector(".article-page__body");
 	assert.deepEqual([...body.children].map(element => element.tagName), ["P", "FIGURE", "H2", "P"]);
 	assert.equal(body.firstElementChild.textContent, "<b>First paragraph</b>");

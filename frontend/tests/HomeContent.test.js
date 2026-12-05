@@ -10,8 +10,20 @@ globalThis.document = dom.window.document;
 const { BlogPreviewList } = await import("../src/components/BlogPreviewList.js");
 const { ProjectCard } = await import("../src/components/ProjectCard.js");
 const { ProjectLinks } = await import("../src/components/ProjectLinks.js");
+const { SiteHeader } = await import("../src/components/SiteHeader.js");
 const { HomePage } = await import("../src/pages/HomePage.js");
 after(() => dom.window.close());
+
+test("the site title and decorative logo form one home link", () => {
+	const brand = new SiteHeader(SiteConfig).render().querySelector(".site-header__brand");
+	assert.equal(brand.getAttribute("href"), "#/");
+	assert.equal(brand.textContent, SiteConfig.siteName);
+	assert.equal(brand.firstElementChild.localName, "img");
+	assert.equal(brand.firstElementChild.getAttribute("src"), "/images/uc-marble-sm.png");
+	assert.equal(brand.firstElementChild.getAttribute("alt"), "");
+	assert.equal(brand.firstElementChild.getAttribute("width"), "76");
+	assert.equal(brand.firstElementChild.style.width, "");
+});
 
 test("blog previews preserve order and leave the input list unchanged", () => {
 	const posts = ["First", "Second", "Third"].map(title => ({
