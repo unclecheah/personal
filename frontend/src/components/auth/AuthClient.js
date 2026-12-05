@@ -28,10 +28,6 @@ export default class AuthClient {
 		this.#csrfToken = undefined;
 	}
 
-	async checkSample() {
-		return this.#request("sample");
-	}
-
 	#rememberSession(state) {
 		this.#csrfToken = state.csrfToken;
 		return state;

@@ -5,7 +5,7 @@
 }
 
 
-.loading-overlay {
+.auth-loading-overlay {
 	.spinner {
 		width: 44.8px;
 		height: 44.8px;
@@ -74,27 +74,6 @@
 	transition: opacity 0.3s ease;
 	pointer-events: auto;
 
-	.spinner-border {
-		transform: scale(1.2);
-		animation: fadeInSpinner 0.3s ease forwards;
-	}
-}
-
-.loading-overlay.non-blocking {
-	pointer-events: none;
-}
-
-.loading-overlay.show {
-	opacity: 1;
-}
-
-@keyframes fadeInSpinner {
-	from {
-		opacity: 0;
-		transform: scale(0.9);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1.2);
-	}
+	&.non-blocking { pointer-events: none; }
+	&.show { opacity: 1; }
 }

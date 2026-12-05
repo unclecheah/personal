@@ -2,7 +2,7 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { JSDOM } from "jsdom";
-import { AuthRequestError } from "../auth/AuthClient.js";
+import { AuthRequestError } from "../src/components/auth/AuthClient.js";
 import { SiteConfig } from "../src/config/SiteConfig.js";
 
 const dom = new JSDOM('<div id="app"></div>', { url: "http://localhost/", pretendToBeVisual: true });
@@ -111,7 +111,7 @@ test("a signed-in member cannot open the management route", async t => {
 	assert.match(document.querySelector("main").textContent, /does not have permission/);
 });
 
-test("the editor submits ordered blocks and publishes only after an explicit action", async t => {
+test("the editor saves ordered blocks, publishes, and returns a post to Draft", async t => {
 	let post = null;
 	const saves = [];
 	await start(t, "/editor/blog/new", {
@@ -120,7 +120,12 @@ test("the editor submits ordered blocks and publishes only after an explicit act
 			if (path === "/api/blog-editor/save.php") {
 				const payload = JSON.parse(options.body);
 				saves.push(payload);
-				post = { ...payload, status: payload.action === "save" ? "draft" : "published", revision: "test-revision" };
+				const revision = `revision-${saves.length}`;
+				if (payload.action === "unpublish") {
+					post = { ...post, status: "draft", revision };
+				} else {
+					post = { ...payload, status: payload.action === "save" ? "draft" : "published", revision };
+				}
 				return post;
 			}
 			assert.equal(path, post ? "/api/blog-editor/post.php?slug=block-test" : "/api/blog-editor/post.php");
@@ -150,9 +155,21 @@ test("the editor submits ordered blocks and publishes only after an explicit act
 	assert.equal(saves[0].action, "save");
 
 	const publish = document.querySelector('button[value="publish"]');
-	publish.form.requestSubmit(publish);
+	const editForm = publish.form;
+	editForm.requestSubmit(publish);
 	await waitFor(() => document.querySelector(".blog-editor__feedback").textContent === "Post published.");
 	assert.equal(saves[1].action, "publish");
-	assert.equal(saves[1].revision, "test-revision");
+	assert.equal(saves[1].revision, "revision-1");
 	assert.ok(document.querySelector('[href="#/blog/block-test"]'));
+
+	editForm.elements.title.value = "";
+	editForm.querySelector('button[value="unpublish"]').click();
+	await waitFor(() => document.querySelector(".blog-editor__feedback").textContent === "Post moved to Draft.");
+	assert.deepEqual(saves[2], { action: "unpublish", slug: "block-test", revision: "revision-2" });
+	assert.equal(editForm.elements.title.value, "");
+	assert.equal(document.querySelector(".blog-editor__status").textContent, "Draft");
+	assert.ok(editForm.querySelector('button[value="save"]'));
+	assert.ok(editForm.querySelector('button[value="publish"]'));
+	assert.equal(editForm.querySelector('button[value="unpublish"]'), null);
+	assert.equal(editForm.querySelector('[href="#/blog/block-test"]'), null);
 });

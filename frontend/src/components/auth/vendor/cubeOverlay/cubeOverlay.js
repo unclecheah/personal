@@ -4,7 +4,7 @@ import $ from 'jquery';
 export class CubeOverlay {
 	#active;        // keeps count of how many times start and stop are called. Each start must have a corresponding stop
 
-	constructor (mount = null) {
+	constructor (mount) {
 		this.mount = mount;
 		this.element = null;
 		this.#active = 0;
@@ -16,9 +16,9 @@ export class CubeOverlay {
 
 		if (!this.element) {
 			this.element = $("<div>", {
-				class: "loading-overlay d-none",
+				class: "auth-loading-overlay d-none",
 				"aria-hidden": "true"
-			}).appendTo(this.mount ?? "body");
+			}).appendTo(this.mount);
 		}
 
 		const overlay = this.element;
@@ -61,5 +61,3 @@ export class CubeOverlay {
 	}
 }
 
-const gCubeOverlay = new CubeOverlay ();
-export default gCubeOverlay;

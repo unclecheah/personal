@@ -1,5 +1,5 @@
-import { AuthRequestError } from "../../auth/AuthClient.js";
-import { SignInDialog } from "../components/SignInDialog.js";
+import { AuthRequestError } from "../components/auth/AuthClient.js";
+import { SignInDialog } from "../components/auth/SignInDialog.js";
 
 const EDIT_PERMISSION = "blog.posts.edit";
 

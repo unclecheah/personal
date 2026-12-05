@@ -7,7 +7,7 @@ return [
 	'signUp' => false,
 	'permissions' => [
 		'member' => [],
-		'admin' => ['auth.sample.view', 'blog.posts.edit'],
+		'admin' => ['auth.sample.view'],
 	],
 	'passwordAlgorithm' => 'argon2id',
 	'session' => [

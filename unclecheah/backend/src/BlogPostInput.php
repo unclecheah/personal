@@ -40,6 +40,11 @@ final class BlogPostInput
 		return $value;
 	}
 
+	public static function requireRevision(mixed $value): string
+	{
+		return self::revision($value) ?? throw self::invalid('Reopen the post before editing it.');
+	}
+
 	private static function title(mixed $value): string
 	{
 		$title = is_string($value) ? trim($value) : '';

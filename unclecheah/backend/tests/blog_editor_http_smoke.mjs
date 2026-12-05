@@ -70,6 +70,7 @@ class TestSite {
 			$config = require __DIR__ . '/auth.example.php';
 			$config['session']['allowLocalHttp'] = true;
 			$config['loginLimits']['key'] = '${key}';
+			$config['permissions']['admin'][] = 'blog.posts.edit';
 			return $config;`);
 		for (const path of ["auth/config/database.php", "config/database.php", "config/database.editor.php"]) {
 			await writeFile(join(this.root, "unclecheah/backend", path), config);
@@ -202,10 +203,30 @@ test("blog editor permissions, draft edits, and public publication", async t => 
 	assert.ok((await guest.request(publicList, 200)).some(post => post.slug === slug));
 	const liveEdit = { ...publish, revision: published.revision, title: "Published edit" };
 	assert.equal((await admin.request(save, 409, { body: { ...liveEdit, action: "save" } })).error.code, "publish_required");
-	await admin.request(save, 200, { body: liveEdit });
+	const live = await admin.request(save, 200, { body: liveEdit });
 	const updated = await guest.request(publicPost, 200);
 	assert.equal(updated.title, liveEdit.title);
 	assert.equal(updated.publishedAt, publicArticle.publishedAt);
+
+	const unpublish = { action: "unpublish", slug, revision: live.revision };
+	assert.equal((await guest.request(save, 401, { body: unpublish })).error.code, "sign_in_required");
+	assert.equal((await member.request(save, 403, { body: unpublish })).error.code, "permission_denied");
+	assert.equal((await admin.request(save, 403, { body: unpublish, csrf: "" })).error.code, "invalid_csrf");
+	assert.equal((await admin.request(save, 400, { body: { ...unpublish, revision: null } })).error.code, "invalid_input");
+	assert.equal((await admin.request(save, 409, { body: { ...unpublish, revision: published.revision } })).error.code, "post_changed");
+	const unpublished = await admin.request(save, 200, { body: unpublish });
+	assert.equal(unpublished.status, "draft");
+	assert.equal(unpublished.title, live.title);
+	assert.deepEqual(unpublished.content, reordered);
+	assert.notEqual(unpublished.revision, live.revision);
+	assert.ok((await admin.request(list, 200)).some(post => post.slug === slug && post.status === "draft"));
+	assert.deepEqual((await admin.request(editorPost, 200)).post, unpublished);
+	assert.equal((await admin.request(save, 409, { body: { ...unpublish, revision: unpublished.revision } })).error.code, "post_not_published");
+	await guest.request(publicPost, 404);
+	assert.ok(!(await guest.request(publicList, 200)).some(post => post.slug === slug));
+
+	await admin.request(save, 200, { body: { ...liveEdit, revision: unpublished.revision } });
+	assert.equal((await guest.request(publicPost, 200)).title, live.title);
 
 	await admin.request("auth/logout.php", 204, { body: {} });
 	assert.equal((await admin.request(list, 401)).error.code, "sign_in_required");

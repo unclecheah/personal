@@ -1,8 +1,8 @@
-import { AuthRequestError } from "../../auth/AuthClient.js";
-import { mountSignInForm } from "../../auth/SignInForm.js";
-import { CubeOverlay } from "../../auth/vendor/cubeOverlay/cubeOverlay.js";
+import { AuthRequestError } from "./AuthClient.js";
+import { mountSignInForm } from "./SignInForm.js";
+import { CubeOverlay } from "./vendor/cubeOverlay/cubeOverlay.js";
 
-const logoUrl = new URL("../../auth/public/uc-marble-sm.png", import.meta.url).href;
+const logoUrl = new URL("./assets/uc-marble-sm.png", import.meta.url).href;
 
 export class SignInDialog {
 	constructor(signIn) {
@@ -18,7 +18,7 @@ export class SignInDialog {
 					<h2 id="auth-title">Sign in</h2>
 				</header>
 				<div data-auth-form-slot></div>
-				<p class="auth-feedback" data-tone="error" role="status"></p>
+				<p class="auth-feedback" role="status"></p>
 				<p class="auth-sr-only" data-auth-progress role="status"></p>
 			</div>`;
 		this.dialog.querySelector("img").src = logoUrl;

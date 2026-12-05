@@ -13,7 +13,7 @@ import { BLOG_EDITOR_PATH, NEW_POST_PATH } from "../components/BlogEditorActions
 import { BlogEditorService } from "../services/BlogEditorService.js";
 import { BlogService } from "../services/BlogService.js";
 import { CvService } from "../services/CvService.js";
-import AuthClient from "../../auth/AuthClient.js";
+import AuthClient from "../components/auth/AuthClient.js";
 
 export class AppController {
 	constructor({ root, config, blogService = null, cvService = new CvService(), authClient = new AuthClient() }) {

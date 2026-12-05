@@ -1,6 +1,5 @@
 @mixin dark {
 	color-scheme: dark;
-	--auth-background: #111416;
 	--auth-card: #1a1e21;
 	--auth-text: #f4f5f6;
 	--auth-muted: #b5bdc3;
@@ -9,12 +8,10 @@
 	--auth-accent-hover: #c0f1df;
 	--auth-ink: #10231c;
 	--auth-error: #ffaaa1;
-	--auth-shadow: #0006;
 }
 
 @mixin light {
 	color-scheme: light;
-	--auth-background: #edf1ef;
 	--auth-card: #fff;
 	--auth-text: #161d1a;
 	--auth-muted: #4d5b55;
@@ -23,7 +20,6 @@
 	--auth-accent-hover: #0b513a;
 	--auth-ink: #fff;
 	--auth-error: #a22524;
-	--auth-shadow: #24382f1c;
 }
 
 @mixin form {
@@ -70,8 +66,7 @@
 		color: var(--auth-accent);
 	}
 
-	.auth-primary,
-	.auth-secondary {
+	.auth-primary {
 		inline-size: 100%;
 		min-block-size: 2.9rem;
 		padding: .6rem .9rem;
@@ -80,25 +75,12 @@
 		font: inherit;
 		font-weight: 650;
 		cursor: pointer;
-	}
-
-	.auth-primary {
 		background: var(--auth-accent);
 		color: var(--auth-ink);
 	}
 
 	.auth-primary:hover:not(:disabled) {
 		background: var(--auth-accent-hover);
-	}
-
-	.auth-secondary {
-		border-color: var(--auth-border);
-		background: transparent;
-		color: var(--auth-text);
-	}
-
-	.auth-secondary:hover:not(:disabled) {
-		border-color: var(--auth-accent);
 	}
 
 	button:disabled {
@@ -116,14 +98,7 @@
 		margin: .75rem 0 0;
 		font-size: .92rem;
 		overflow-wrap: anywhere;
-	}
-
-	.auth-feedback[data-tone="error"] {
 		color: var(--auth-error);
-	}
-
-	.auth-feedback[data-tone="success"] {
-		color: var(--auth-accent);
 	}
 
 	.auth-sr-only {

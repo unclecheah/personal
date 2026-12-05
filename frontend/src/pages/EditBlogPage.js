@@ -71,6 +71,11 @@ export class EditBlogPage {
 			const published = this.post.status === "published";
 			const label = this.post.scheduled ? "Save scheduled post" : published ? "Publish changes" : "Publish";
 			this.actions.append(this.submitButton(label, "publish", published));
+			if (published) {
+				const $unpublish = $("<button>", { type: "button", value: "unpublish", class: "site-action", text: "Unpublish" });
+				$unpublish.on("click", () => { void this.unpublish(); });
+				this.actions.append($unpublish);
+			}
 			if (published && !this.post.scheduled) this.actions.append(editorLink("View post", `/blog/${this.post.slug}`));
 		}
 	}
@@ -97,10 +102,27 @@ export class EditBlogPage {
 	}
 
 	async save(action) {
+		const publishing = action === "publish" && !this.post?.scheduled;
+		await this.writePost(this.readPost(action), {
+			pending: publishing ? "Publishing…" : "Saving…",
+			success: publishing ? "Post published." : "Post saved.",
+			failure: "Could not save the post. Try again."
+		});
+	}
+
+	async unpublish() {
+		const { slug, revision } = this.post;
+		await this.writePost({ action: "unpublish", slug, revision }, {
+			pending: "Unpublishing…",
+			success: "Post moved to Draft.",
+			failure: "Could not unpublish the post. Try again."
+		});
+	}
+
+	async writePost(data, messages) {
 		if (this.fields.prop("disabled")) return;
-		const data = this.readPost(action);
 		this.fields.prop("disabled", true);
-		this.feedback.text(action === "publish" && !this.post?.scheduled ? "Publishing…" : "Saving…");
+		this.feedback.text(messages.pending);
 		try {
 			const post = await this.service.save(data);
 			if (!this.form[0].isConnected) return;
@@ -110,9 +132,9 @@ export class EditBlogPage {
 			}
 			this.post = post;
 			this.renderActions();
-			this.feedback.text(action === "publish" && !post.scheduled ? "Post published." : "Post saved.");
+			this.feedback.text(messages.success);
 		} catch (error) {
-			this.feedback.text(error.code ? error.message : "Could not save the post. Try again.");
+			this.feedback.text(error.code ? error.message : messages.failure);
 		} finally {
 			this.fields.prop("disabled", false);
 		}

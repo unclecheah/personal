@@ -29,8 +29,7 @@ final class BlogEditorRepository
 	{
 		// The media references in body_json need to stay valid through the post write.
 		$this->db->exec('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-		$this->db->beginTransaction();
-		try {
+		return $this->write($input->slug, function () use ($input): void {
 			$this->validateImages($input);
 			$fields = [
 				$input->title,
@@ -45,7 +44,26 @@ final class BlogEditorRepository
 			} else {
 				$this->update($input, $fields);
 			}
-			$post = $this->post($this->find($input->slug));
+		});
+	}
+
+	public function unpublish(string $slug, string $revision): array
+	{
+		return $this->write($slug, function () use ($slug, $revision): void {
+			$current = $this->lockRevision($slug, $revision);
+			if ($current['status'] !== 'published') {
+				throw new HttpError(409, 'post_not_published', 'This post is already a draft.');
+			}
+			$this->query("UPDATE blog_posts SET status = 'draft', published_at = NULL WHERE id = ?", [$current['id']]);
+		});
+	}
+
+	private function write(string $slug, callable $change): array
+	{
+		$this->db->beginTransaction();
+		try {
+			$change();
+			$post = $this->post($this->find($slug));
 			$this->db->commit();
 			return $post;
 		} catch (Throwable $error) {
@@ -61,10 +79,7 @@ final class BlogEditorRepository
 
 	private function update(BlogPostInput $input, array $fields): void
 	{
-		$current = $this->find($input->slug, true);
-		if ($input->revision !== $this->revision($current)) {
-			throw new HttpError(409, 'post_changed', 'This post has changed. Reopen it from Manage posts before editing.');
-		}
+		$current = $this->lockRevision($input->slug, $input->revision);
 		if ($current['status'] === 'published' && !$input->publish) {
 			throw new HttpError(409, 'publish_required', 'Use Publish changes to update a published post.');
 		}
@@ -73,6 +88,15 @@ final class BlogEditorRepository
 			: '';
 		$this->query('UPDATE blog_posts SET title = ?, excerpt = ?, category_id = ?, cover_media_id = ?, body_json = ?'
 			. $publication . ' WHERE id = ?', [...$fields, $current['id']]);
+	}
+
+	private function lockRevision(string $slug, string $revision): array
+	{
+		$current = $this->find($slug, true);
+		if ($revision !== $this->revision($current)) {
+			throw new HttpError(409, 'post_changed', 'This post has changed. Reopen it from Manage posts before editing.');
+		}
+		return $current;
 	}
 
 	private function validateImages(BlogPostInput $input): void
