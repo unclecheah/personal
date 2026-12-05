@@ -54,11 +54,13 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `AGENTS.md` | Project goals, coding conventions, confirmation requirements, and planned development. |
 | `MAP.md` | Architecture, file responsibilities, development commands, and proposed next steps. |
+| `AUTH.md` | Standalone authentication package, runtime configuration, schema, API, and setup and test instructions. |
 | `.gitignore` | Ignores dependencies, build output, local environment files, and the real database config. |
 | `frontend/index.html` | HTML entry, site metadata, `#app` mount point, and JavaScript entry reference. |
 | `frontend/package.json` | Dependencies and npm commands for development, building, previewing, and testing. |
 | `frontend/package-lock.json` | Locked dependency versions used by `npm ci`. |
 | `frontend/vite.config.js` | Forwards `/api/` and `/uploads/blog/` requests to the local PHP server in development and preview. |
+| `frontend/auth/` | Independently built sign-in page, auth API client, and protected-endpoint demo. |
 | `frontend/src/main.js` | Imports Sass and Bootstrap Icons, then starts the app. |
 
 ### PHP, runtime content, and database
@@ -67,6 +69,8 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `public_html/api/cv.php` | Public endpoint that serves the latest CV JSON with no-store caching. Returns an error if the content file is unreadable or malformed. |
 | `public_html/api/blog.php` | Public read-only JSON endpoint for published post summaries and individual posts. |
+| `public_html/api/auth/` | PHP entry points for session state, sign-in, sign-out, and the permission-protected sample. |
+| `unclecheah/backend/auth/` | Private authentication classes, configuration templates, migration, user provisioning, and HTTP smoke test. |
 | `unclecheah/backend/src/CvContent.php` | Reads and checks the syntax of the JSON file. |
 | `unclecheah/backend/src/BlogRepository.php` | Queries published posts, tags, and media through PDO and builds the public response. |
 | `unclecheah/backend/src/BlogContent.php` | Validates ordered article blocks and resolves image references to site-relative paths. |
@@ -284,6 +288,6 @@ Set `BLOG_API_TEST_URL` to the local Vite origin to run the same test through th
 ## Suggested next steps
 
 1. **Confirm the shared host setup before deploying the blog.** Check the database and PHP versions, upload limits, and where database credentials can be kept outside `/public_html`.
-2. **Build the editor.** Add sign-in, draft editing, block reordering, validated image uploads, preview, and publishing in stages.
+2. **Build the editor.** Use the standalone authentication package described in [AUTH.md](AUTH.md). Add draft editing, block reordering, validated image uploads, preview, and publishing in stages.
 
 Update this map when a file’s responsibility, route, data source, or deployment path changes.
