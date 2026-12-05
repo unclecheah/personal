@@ -4,6 +4,7 @@ dist/
 .env.*
 !.env.example
 /unclecheah/backend/config/database.php
+/unclecheah/backend/config/database.editor.php
 /unclecheah/backend/auth/config/auth.php
 /unclecheah/backend/auth/config/database.php
 /unclecheah/backend/auth/instances/

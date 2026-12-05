@@ -56,6 +56,7 @@ function phpCommand(script, args, env, input) {
 function authConfig(key, options = {}) {
 	return "<?php\n"
 		+ "$config = require dirname(__DIR__, 3) . '/config/auth.example.php';\n"
+		+ "$config['permissions']['admin'] = ['auth.sample.view'];\n"
 		+ "$config['session']['name'] = 'AUTHTEST';\n"
 		+ "$config['session']['allowLocalHttp'] = " + (options.secure ? "false" : "true") + ";\n"
 		+ "$config['theme'] = '" + (options.theme ?? "dark") + "';\n"

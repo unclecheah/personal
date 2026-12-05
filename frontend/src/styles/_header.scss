@@ -1,8 +1,7 @@
 .site-header {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
 	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
 	gap: 1rem 2rem;
 	padding-block: 1rem;
 
@@ -21,6 +20,22 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	&__account {
+		position: relative;
+		justify-self: end;
+	}
+
+	&__account-status:not(:empty) {
+		position: absolute;
+		inset: 100% 0 auto auto;
+		z-index: 1;
+		inline-size: min(15rem, 75vw);
+		padding: 0.5rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+		background: var(--color-surface);
 	}
 
 	&__link {
@@ -47,10 +62,14 @@
 	}
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 48rem) {
 	.site-header {
-		flex-direction: column;
-		align-items: flex-start;
+		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 0.5rem;
+	}
+
+	.site-header__nav {
+		grid-column: 1 / -1;
+		grid-row: 2;
 	}
 }

@@ -1,11 +1,12 @@
 import $ from 'jquery';
-import './cubeOverlay.scss';
 
 
-class CubeOverlay {
+export class CubeOverlay {
 	#active;        // keeps count of how many times start and stop are called. Each start must have a corresponding stop
 
-	constructor () {
+	constructor (mount = null) {
+		this.mount = mount;
+		this.element = null;
 		this.#active = 0;
 	}
 
@@ -13,14 +14,14 @@ class CubeOverlay {
 		this.#active ++;
 		if (this.#active > 1) return;
 
-		if ($('#loadingOverlay').length == 0) {         //  create div for overlay if not already there
-			$("<div>", {
-				id: "loadingOverlay",
-				class: "loading-overlay d-none"
-			}).appendTo ("body");
+		if (!this.element) {
+			this.element = $("<div>", {
+				class: "loading-overlay d-none",
+				"aria-hidden": "true"
+			}).appendTo(this.mount ?? "body");
 		}
 
-		const overlay = $('#loadingOverlay');
+		const overlay = this.element;
 		overlay.append(`
 			<div class='spinner'>
 				<div></div>
@@ -54,7 +55,7 @@ class CubeOverlay {
 		this.#active --;
 		if (this.#active > 0) return;
 
-		$('#loadingOverlay')
+		this.element
 			.removeClass('show').addClass('d-none non-blocking')
 			.empty();
 	}

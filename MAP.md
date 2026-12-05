@@ -15,14 +15,18 @@ public_html/
 ├── images/                      From frontend/dist/
 ├── api/
 │   ├── cv.php
-│   └── blog.php
+│   ├── blog.php
+│   ├── auth/                    Session, sign-in, and sign-out
+│   └── blog-editor/             Protected post reads and writes
 └── uploads/
     └── blog/                    Published blog images, when added
 unclecheah/
 ├── backend/
 │   ├── config/
-│   │   └── database.php         Created from the example on each environment
-│   └── src/                     CV reader, blog repository, and block validation
+│   │   ├── database.php         Public blog connection
+│   │   └── database.editor.php  Blog writer connection
+│   ├── auth/                    Private auth config, code, and session files
+│   └── src/                     CV reader, blog repositories, and block validation
 └── content/
     └── cv.json
 ```
@@ -31,7 +35,7 @@ unclecheah/
 
 1. `index.html` provides the `#app` mount point and loads `main.js`.
 2. `main.js` loads the styles and starts `AppController` with `SiteConfig`.
-3. `AppController` applies the default theme through `ThemeController`, mounts `AppShell`, and starts `PageRouter`.
+3. `AppController` applies the site theme, mounts `AppShell`, and starts the session check and router. `SiteAccount` updates the header and the mounted page when the visitor signs in or out.
 4. `PageRouter` reads the URL hash and renders the selected page inside the shell’s `<main>`. It shows loading and error messages and ignores stale results if the visitor navigates again before a page finishes loading.
 5. After a page is mounted, `AppController` updates the active navigation item and browser tab title. Article routes keep Blog active in the header.
 
@@ -42,6 +46,9 @@ unclecheah/
 | `#/cv` | CV | `CvService.getCv()` → `/api/cv.php` → `unclecheah/content/cv.json` |
 | `#/blog` | Blog listing | `SiteConfig.blog` and `BlogService.getPosts()` |
 | `#/blog/:slug` | Individual article | `BlogService.getPost(slug)` |
+| `#/editor/blog` | Manage posts | Protected editor list with draft, published, and scheduled posts |
+| `#/editor/blog/new` | New post | Protected editor form with the existing category and image choices |
+| `#/editor/blog/edit/:slug` | Edit post | Protected editor form with the stored ordered blocks |
 | Unmatched hash | Home fallback | Same as Home |
 
 A valid article route with an unknown slug shows an article-specific “not found” page. The Projects item in the header is currently disabled. The external project links are on the homepage.
@@ -60,7 +67,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `frontend/package.json` | Dependencies and npm commands for development, building, previewing, and testing. |
 | `frontend/package-lock.json` | Locked dependency versions used by `npm ci`. |
 | `frontend/vite.config.js` | Forwards `/api/` and `/uploads/blog/` requests to the local PHP server in development and preview. |
-| `frontend/auth/` | Independently built sign-in page, auth API client, and protected-endpoint demo. |
+| `frontend/auth/` | Independently built auth demo and shared auth client, sign-in form, Sass mixins, logo, and loading overlay. |
 | `frontend/src/main.js` | Imports Sass and Bootstrap Icons, then starts the app. |
 
 ### PHP, runtime content, and database
@@ -70,14 +77,22 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `public_html/api/cv.php` | Public endpoint that serves the latest CV JSON with no-store caching. Returns an error if the content file is unreadable or malformed. |
 | `public_html/api/blog.php` | Public read-only JSON endpoint for published post summaries and individual posts. |
 | `public_html/api/auth/` | PHP entry points for session state, sign-in, sign-out, and the permission-protected sample. |
+| `public_html/api/blog-editor/` | PHP entry points for the management list, editor form data, and draft or publication writes. |
 | `unclecheah/backend/auth/` | Private authentication classes, configuration templates, migration, user provisioning, and HTTP smoke test. |
 | `unclecheah/backend/src/CvContent.php` | Reads and checks the syntax of the JSON file. |
 | `unclecheah/backend/src/BlogRepository.php` | Queries published posts, tags, and media through PDO and builds the public response. |
+| `unclecheah/backend/src/BlogEditorApi.php` | Requires the editor permission and checks the CSRF token on writes before opening the writer connection. |
+| `unclecheah/backend/src/BlogEditorRepository.php` | Finds and saves editable posts, checks image references and revisions, and assigns the first publication date. |
+| `unclecheah/backend/src/BlogPostInput.php` | Validates submitted post fields and passes the ordered body to `BlogContent`. |
+| `unclecheah/backend/src/BlogDatabase.php` | Opens the public or editor PDO connection with a UTC time zone. |
 | `unclecheah/backend/src/BlogContent.php` | Validates ordered article blocks and resolves image references to site-relative paths. |
 | `unclecheah/backend/config/database.example.php` | Template for the private `database.php` connection settings. |
+| `unclecheah/backend/config/database.editor.example.php` | Template for the private `database.editor.php` writer settings. |
 | `unclecheah/backend/database/001_create_blog_tables.sql` | Creates the blog posts, categories, tags, post-tag links, and media tables. |
 | `unclecheah/backend/tests/blog_schema_smoke.php` | Verifies the schema with a sample article in a transaction and rolls back the fixture rows. |
 | `unclecheah/backend/tests/blog_api_smoke.mjs` | Checks the public blog endpoint over HTTP using the sample database. |
+| `unclecheah/backend/tests/blog_editor_http_smoke.mjs` | Runs the editor over HTTP with temporary accounts, checks access and publication, and removes the rows it creates. |
+| `unclecheah/backend/tests/fixtures/blog_editor_accounts.php` | Confirms the disposable database name and removes rows created by the editor smoke test. |
 | `unclecheah/backend/tests/fixtures/blog_api.sql` | Seed data for an empty test database, including a post with inline media, a draft, and a future post. |
 | `unclecheah/backend/tests/fixtures/paper-arrow.png` | Graph-paper diagram used as the test post’s cover and inline image. |
 | `unclecheah/content/cv.json` | The editable CV introduction, sections, and bullet points. Uploaded separately from the frontend build. |
@@ -86,11 +101,13 @@ A valid article route with an unknown slug shows an article-specific “not foun
 
 | File | Responsibility |
 | --- | --- |
-| `app/AppController.js` | Coordinates startup, defines static and article routes, and updates navigation and page titles. Uses the CV and blog services to load content. |
+| `app/AppController.js` | Coordinates startup, defines public and editor routes, and updates navigation and page titles. |
+| `app/SiteAccount.js` | Tracks the auth session, updates the header, opens the sign-in dialog, and reports permission changes to the current route. |
 | `app/PageRouter.js` | Handles hash changes, matches static and dynamic routes, and mounts pages or route status messages. |
 | `app/ThemeController.js` | Applies `cosy-dark` or `cosy-light` through `data-theme` on the document root. |
 | `config/SiteConfig.js` | Holds branding, default theme, navigation, hero, project links, About copy, and blog listing settings. |
 | `services/BlogService.js` | Fetches post summaries and individual articles from `/api/blog.php`. Maps a missing article to the article not found state. |
+| `services/BlogEditorService.js` | Calls the protected editor endpoints through the same auth client and refreshes the session after access errors. |
 | `services/CvService.js` | Fetches and validates the CV data at runtime. |
 
 ### Pages (`frontend/src/pages/`)
@@ -102,13 +119,19 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `CvPage.js` | Renders the CV introduction and its sections as wide information cards. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
 | `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
+| `ManageBlogPage.js` | Lists posts with their publication status and an Edit action for each. |
+| `EditBlogPage.js` | Builds the create and edit form and submits draft saves and publication actions. |
 
 ### Components (`frontend/src/components/`)
 
 | File | Responsibility |
 | --- | --- |
 | `AppShell.js` | Creates the persistent header, skip link, main content outlet, and footer. |
-| `SiteHeader.js` | Renders the brand and main navigation, including the active and disabled states. |
+| `SiteHeader.js` | Renders the brand, main navigation, and a single Sign in or Sign out button. |
+| `SignInDialog.js` | Hosts the shared sign-in form in a native dialog, reserves space for errors, and shows the loading overlay while signing in. |
+| `BlogEditorActions.js` | Provides editor paths, action links, and publication status labels. |
+| `BlogEditorField.js` | Builds labelled editor fields and category or media selectors. |
+| `BlogBlockEditor.js` | Adds, removes, moves, and serializes the paragraph, heading, and image blocks in display order. |
 | `SiteFooter.js` | Displays the configured signature and copyright year. |
 | `HomeHero.js` | Renders the greeting, tagline, interests, action links, and hero artwork. |
 | `BlogPreviewList.js` | Displays compact cards in API order and shows a local message if the blog API is unavailable. |
@@ -127,6 +150,8 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `_base.scss` | Global sizing, typography, image, and keyboard-focus defaults. |
 | `_shell.scss` | Site container and skip-link layout. |
 | `_header.scss` | Branding, navigation states, and responsive header layout. |
+| `_site-action.scss` | Shared primary and secondary action styles. |
+| `_sign-in-dialog.scss` | Dialog layout and backdrop, with shared form styling scoped to the dialog. |
 | `_footer.scss` | Footer layout and typography. |
 | `_hero.scss` | Responsive homepage hero layout, artwork, and action links. |
 | `_home.scss` | Homepage section layout, headings, and empty states. |
@@ -135,6 +160,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `_content-page.scss` | Shared page layout, About card grid, and wide CV cards. |
 | `_blog-page.scss` | Blog listing grid and full-size post cards. |
 | `_article-page.scss` | Article headers, cover media, body text, and missing-article layout. |
+| `_blog-editor.scss` | Responsive editor action placement, management list, and post form layout. |
 
 ### Assets and tests (`frontend/`)
 
@@ -146,6 +172,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |
 | `tests/CvRoute.test.js` | Checks runtime CV loading, refreshed content, and error handling at the CV route. |
 | `tests/BlogRoute.test.js` | Checks blog requests, ordered article blocks, and empty, unavailable, and missing-post states. |
+| `tests/SiteAccount.test.js` | Checks session startup, in-place sign-in updates, restricted routes, block ordering, and explicit publication in the UI. |
 | `tests/ThemeController.test.js` | Checks the default theme, switching themes, and rejection of unsupported themes. |
 
 ## Local testing and deployment
@@ -178,7 +205,7 @@ To test the built frontend, run `npm run build` and then `npm run preview` from 
 
 1. From `frontend/`, run `npm run build` to generate `frontend/dist/`.
 2. Upload the **contents** of `frontend/dist/` and local `public_html/` into the existing `public_html/` on the host. Merge the uploads so `index.html`, `assets/`, `images/`, and `api/` sit directly inside the host’s `public_html/`.
-3. Upload `unclecheah/` alongside the host’s `public_html/`, keeping `backend/` and `content/` inside it. The PHP endpoint requires PHP 7.4 or later and permission to read the sibling folder. Check filesystem permissions and `open_basedir` if PHP cannot read it.
+3. Upload `unclecheah/` alongside the host’s `public_html/`, keeping `backend/` and `content/` inside it. Auth and the editor use PHP 8.1 syntax. Follow the PHP version, extension, session directory, and HTTPS checks in [AUTH.md](AUTH.md#2-reuse-cubeoverlay-and-sessionmgr) before enabling sign-in on the host. Create private configuration files separately on the host.
 4. On the deployed domain, open `/api/cv.php` to confirm that PHP returns JSON, then open `/#/cv` to confirm the frontend displays it.
 
 For later frontend releases, upload the new `dist/` contents and preserve `api/`. For a CV-only update, upload `unclecheah/content/cv.json` and refresh the CV page. No frontend rebuild is needed for that edit.
@@ -285,9 +312,30 @@ node --test unclecheah/backend/tests/blog_api_smoke.mjs
 
 Set `BLOG_API_TEST_URL` to the local Vite origin to run the same test through the development or preview proxy.
 
-## Suggested next steps
+## Blog editor setup and checks
 
-1. **Confirm the shared host setup before deploying the blog.** Check the database and PHP versions, upload limits, and where database credentials can be kept outside `/public_html`.
-2. **Build the editor.** Use the standalone authentication package described in [AUTH.md](AUTH.md). Add draft editing, block reordering, validated image uploads, preview, and publishing in stages.
+1. Complete the auth setup in [AUTH.md](AUTH.md). In the active private `auth.php`, add `blog.posts.edit` to the role that should manage the blog. The example grants it to `admin`. Restarting the frontend is unnecessary when the permission map changes.
+2. Create `unclecheah/backend/config/database.editor.php` from `database.editor.example.php`. Use the same schema as the public connection. The editor needs `SELECT`, `INSERT`, and `UPDATE` on `blog_posts` and `SELECT` on `blog_categories` and `blog_media`. Use a dedicated writer on the host and give the public reader `SELECT` on the blog tables.
+3. Sign in on the site and open **Blog**. Choose **New post**, enter a title and slug, and select an existing category. Add and reorder body blocks, then choose **Save draft**. The slug stays fixed after the first save. Cover and inline image selections come from existing `blog_media` rows. Existing post tags carry through an edit.
+4. Reopen a draft from **Manage posts** or continue in the editor after saving. Choose **Publish** to set its publication time and make it visible on the public blog. For a live article, choose **Publish changes** to update it in place. Saving an already scheduled post preserves its existing publication date.
+
+| Request | Result |
+| --- | --- |
+| `GET /api/blog-editor/posts.php` | Post summaries for management, including drafts and scheduled posts. |
+| `GET /api/blog-editor/post.php` | Category and media choices for a new post. Add `?slug=...` to load an existing post with its revision and ordered body. |
+| `POST /api/blog-editor/save.php` | Saves JSON with the current post fields, `revision` and `action`. Send `X-CSRF-Token` from the current auth session. The first draft uses `revision: null` and `action: "save"`. |
+
+Each save checks the post revision and image references inside a serializable InnoDB transaction. The transaction keeps the referenced media rows stable through the write. [MySQL transaction isolation](https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html) · [MariaDB transaction isolation](https://mariadb.com/docs/server/reference/sql-statements/transactions/transactions-serializable)
+
+Create an empty disposable database named `blog_editor_test_...` and import the auth schema, blog schema, and `unclecheah/backend/tests/fixtures/blog_api.sql`, in that order. Set the connection variables below. Set `BLOG_EDITOR_TEST_PASSWORD` in the environment if your test database account needs it. The test starts a private copy of the PHP app on loopback and removes the accounts and post it creates.
+
+```powershell
+$env:BLOG_EDITOR_TEST_DSN = 'mysql:host=127.0.0.1;dbname=blog_editor_test_personal;charset=utf8mb4'
+$env:BLOG_EDITOR_TEST_USER = 'your_local_test_user'
+node --test unclecheah/backend/tests/blog_editor_http_smoke.mjs
+npm --prefix frontend test
+```
+
+The HTTP test covers guest and member access, CSRF, draft creation, edits, stale revisions, and visibility after publishing. Use the blog API smoke test above to check the public fixture independently.
 
 Update this map when a file’s responsibility, route, data source, or deployment path changes.

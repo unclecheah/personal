@@ -27,15 +27,10 @@ if ($slug !== null && (!is_string($slug) || strlen($slug) > 160 || !preg_match('
 
 try {
 	$backend = dirname(__DIR__, 2) . '/unclecheah/backend';
+	require_once $backend . '/src/BlogDatabase.php';
 	require_once $backend . '/src/BlogContent.php';
 	require_once $backend . '/src/BlogRepository.php';
-	$config = require $backend . '/config/database.php';
-	$db = new PDO($config['dsn'], $config['user'], $config['password'], [
-		PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-		PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-		PDO::ATTR_EMULATE_PREPARES => false,
-	]);
-	$db->exec("SET time_zone = '+00:00'");
+	$db = BlogDatabase::connect(require $backend . '/config/database.php');
 	$blog = new BlogRepository($db);
 
 	if ($slug === null) {

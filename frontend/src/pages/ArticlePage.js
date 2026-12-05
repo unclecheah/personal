@@ -1,4 +1,5 @@
 import $ from "jquery";
+import { editPostPath, editorActions, editorLink } from "../components/BlogEditorActions.js";
 
 export class ArticlePage {
 	constructor(post) {
@@ -24,7 +25,10 @@ export class ArticlePage {
 	createHeader() {
 		return $("<header>", { class: "article-page__header" }).append(
 			$("<p>", { class: "article-page__category", text: this.createLabel() }),
-			$("<h1>", { id: "article-title", text: this.post.title }),
+			$("<div>", { class: "article-page__title" }).append(
+				$("<h1>", { id: "article-title", text: this.post.title }),
+				editorActions(editorLink("Edit post", editPostPath(this.post.slug)))
+			),
 			$("<p>", { class: "article-page__excerpt", text: this.post.excerpt }),
 			this.createTags()
 		);

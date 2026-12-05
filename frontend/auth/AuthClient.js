@@ -37,7 +37,11 @@ export default class AuthClient {
 		return state;
 	}
 
-	async #request(endpoint, options = {}) {
+	#request(endpoint, options) {
+		return this.requestJson(`${this.basePath}/${endpoint}.php`, options);
+	}
+
+	async requestJson(path, options = {}) {
 		const headers = { Accept: "application/json" };
 		if (options.body) {
 			headers["Content-Type"] = "application/json";
@@ -46,7 +50,7 @@ export default class AuthClient {
 			headers["X-CSRF-Token"] = this.#csrfToken;
 		}
 
-		const response = await fetch(this.basePath + "/" + endpoint + ".php", {
+		const response = await fetch(path, {
 			...options,
 			headers,
 			credentials: "same-origin",

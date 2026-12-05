@@ -1,4 +1,5 @@
 import { AuthRequestError } from "./AuthClient.js";
+import { mountSignInForm } from "./SignInForm.js";
 
 export default class LoginPage {
 	constructor(root, client, overlay) {
@@ -7,7 +8,7 @@ export default class LoginPage {
 		this.overlay = overlay;
 		this.panel = root.querySelector("[data-auth-panel]");
 		this.title = root.querySelector("#auth-title");
-		this.form = root.querySelector("[data-auth-form]");
+		this.form = mountSignInForm(root.querySelector("[data-auth-form-slot]"));
 		this.account = root.querySelector("[data-auth-account]");
 		this.name = root.querySelector("[data-auth-name]");
 		this.sample = root.querySelector("[data-auth-sample]");

@@ -6,7 +6,7 @@ namespace SiteAuth;
 
 final class JsonApi
 {
-	public static function run(string $method, callable $action): void
+	public static function run(string $method, callable $action, string $unavailable = 'Sign-in is temporarily unavailable.'): void
 	{
 		ini_set('display_errors', '0');
 		header('Content-Type: application/json; charset=utf-8');
@@ -32,20 +32,20 @@ final class JsonApi
 			self::send($error->status, ['error' => ['code' => $error->errorCode, 'message' => $error->getMessage()]]);
 		} catch (\Throwable $error) {
 			$detail = $error instanceof \PDOException ? (string) $error->getCode() : basename($error->getFile()) . ':' . $error->getLine();
-			error_log('Auth API failed: ' . get_class($error) . ' (' . $detail . ')');
-			self::send(500, ['error' => ['code' => 'unavailable', 'message' => 'Sign-in is temporarily unavailable.']]);
+			error_log('JSON API failed: ' . get_class($error) . ' (' . $detail . ')');
+			self::send(500, ['error' => ['code' => 'unavailable', 'message' => $unavailable]]);
 		}
 	}
 
-	public static function body(): array
+	public static function body(int $maxBytes = 8192): array
 	{
 		$type = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
 		if ($type !== 'application/json') {
 			throw new HttpError(400, 'invalid_input', 'Send a JSON request.');
 		}
 
-		$body = file_get_contents('php://input', false, null, 0, 8193);
-		$data = is_string($body) && strlen($body) <= 8192 ? json_decode($body) : null;
+		$body = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
+		$data = is_string($body) && strlen($body) <= $maxBytes ? json_decode($body) : null;
 		if (!$data instanceof \stdClass) {
 			throw new HttpError(400, 'invalid_input', 'Send a valid JSON object.');
 		}

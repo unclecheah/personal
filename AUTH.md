@@ -1,6 +1,6 @@
 # Standalone authentication
 
-This package provides standalone sign-in, a session check, a permission-protected sample, and sign-out. The instructions below cover the first release. Update this document as deployment checks and new workflows are completed.
+This package provides sign-in, a session check, a permission-protected sample, and sign-out. The standalone demo and the personal site's sign-in dialog share the client and form.
 
 ## 1. Package and installation boundary
 
@@ -8,7 +8,7 @@ Develop the first release in this repository as a self-contained package. Each s
 
 | Path | Responsibility |
 | --- | --- |
-| `frontend/auth/` | Standalone Vite page. `LoginPage.js` controls the form and demo. `AuthClient.js` calls the API and keeps the CSRF token in memory. `auth.scss` supplies the two themes and form styles. `vendor/cubeOverlay/` and `public/uc-marble-sm.png` hold the reused assets. |
+| `frontend/auth/` | Standalone Vite page. `LoginPage.js` controls the demo. `AuthClient.js` calls the API and keeps the CSRF token in memory. `SignInForm.js` and `_sign-in.scss` supply the shared form and themes. `vendor/cubeOverlay/` and `public/uc-marble-sm.png` hold the reused assets. |
 | `public_html/auth/` | Built sign-in page and assets. Default logo at `/auth/uc-marble-sm.png`, copied from `auth_partial/uc-marble-sm.png`. |
 | `public_html/api/auth/` | Thin PHP entry points for session state, login, logout, and the protected sample. |
 | `unclecheah/backend/auth/bootstrap.php` | Loads site config and wires PDO, session settings, and the auth classes. |
@@ -22,15 +22,15 @@ Develop the first release in this repository as a self-contained package. Each s
 
 For each installation, the assigned document root takes the place of `public_html/`. The private PHP files, credentials, and session data live under `unclecheah/` outside all document roots. If multiple document roots share one `unclecheah/`, keep a single copy of the PHP code and put each site's config and session directory under `unclecheah/backend/auth/instances/<site-id>/`. Set `AUTH_SITE` to that site ID in its PHP environment and when running its CLI commands. Give each site a distinct cookie name, session directory, and auth database. The public PHP entry points use the sibling `unclecheah/` path. If the host assigns a nested document root, adapt that fixed path for the installation. This keeps the package inside the two-directory deployment layout.
 
-The first consumer is a standalone sign-in and test page. The blog editor can later call the same API and use the same PHP guard for its own permissions. Use small PHP and JavaScript classes, `async`/`await` for browser requests, and tabs for indentation in new source files.
+The standalone page demonstrates the auth package. The site dialog calls the same API, and the blog editor uses the same PHP permission guard. Use small PHP and JavaScript classes, `async`/`await` for browser requests, and tabs for indentation in new source files.
 
 ## 2. Reuse `cubeOverlay` and `SessionMgr`
 
 ### `cubeOverlay`
 
-Use `cubeOverlay.js` and `cubeOverlay.scss` unchanged for the standalone page. The existing jQuery and Sass dependencies cover its imports. The module toggles `.d-none` when it hides the overlay. Add `#loadingOverlay.d-none { display: none; }` to the auth stylesheet so the standalone page supplies that behavior on its own. The overlay currently appends one shared element to `body`, which fits a standalone page.
+The standalone page uses the default `CubeOverlay` mounted on `body`. The site dialog creates a separate instance mounted inside the dialog, so the overlay appears within the browser's modal layer. The shared Sass scopes the spinner to the overlay and honors reduced motion.
 
-Have the sign-in form disable duplicate submissions, set `aria-busy` during a request, and pair `start()` with `stop()` in `finally`. Add a text status for assistive technology and a reduced-motion rule in the auth stylesheet. If a later embedded consumer already has an overlay, consider letting `CubeOverlay` accept a caller-provided mount element and scoping the spinner CSS to it. If overlapping callers need both blocking and non-blocking mode, define how they combine. The current implementation uses the first active call’s mode for the entire busy period.
+Both sign-in views disable duplicate submissions, expose a text status for assistive technology, and pair `start()` with `stop()` in `finally`. The dialog uses the non-blocking overlay so the close button and Escape stay available.
 
 ### `SessionMgr`
 
@@ -48,13 +48,15 @@ Keep the following settings in the same private, site-specific `auth.php` file. 
 | `rememberMe` | `false`. A later release can implement a revocable persistent sign-in. |
 | `forgotPasswd` | `false`. A later release can implement a password reset flow. |
 | `signUp` | `false`. A later release can enable registration and account activation together. |
-| `permissions` | Map role keys to named permissions. Start with `member` and `admin`. Grant `auth.sample.view` only to `admin`. |
+| `permissions` | Map role keys to named permissions. The example grants `auth.sample.view` and `blog.posts.edit` to `admin`. The editor checks `blog.posts.edit` on every request. |
 | `passwordAlgorithm` | `argon2id` by default. Choose `bcrypt` if Argon2id is unavailable. Choose the same policy in local and hosted environments. |
 | `session` | Site-specific alphanumeric cookie name. The idle timeout is 30 minutes and the absolute timeout is 8 hours. `allowLocalHttp` applies only to PHP's development server when the request comes from loopback. |
 | `loginLimits` | 5 attempts per username and 50 per client address in a 15-minute window. Set `key` to 64 hex characters unique to this installation. |
 | `enableSample` | `false`. Enable it to expose the protected sample and its button on the demo page. |
 
 The session endpoint publishes the theme and feature flags. Keep `rememberMe`, `forgotPasswd`, and `signUp` set to `false` in this release. PHP keeps the role map, credentials, and private settings on the server. After sign-in, it returns the current user's effective permissions for UI hints and makes the access decision on protected requests.
+
+When upgrading an existing installation, add `blog.posts.edit` to the intended roles in its active private `auth.php`. The site header uses the returned permissions to show editing actions after sign-in and watches session changes without reloading the public page. See [blog editor setup and checks](MAP.md#blog-editor-setup-and-checks) for the private writer connection.
 
 Use neutral sign-in copy and the supplied logo. Each input has a real label that animates from inside the field to the border on focus and stays there when filled, including on autofill. Reserve a consistent error area so normal errors do not shift the controls. Allow room for longer messages on small screens. Reuse the old UI as a visual reference and keep the floating field styles under `frontend/auth/`.
 
@@ -114,7 +116,7 @@ Use same-origin requests under `/api/auth/` and send `Cache-Control: no-store` o
     $authSecret = Read-Host -Prompt 'Test account password' -AsSecureString
     ([System.Net.NetworkCredential]::new('', $authSecret)).Password |
         php unclecheah/backend/auth/bin/create-user.php test-admin admin 'Test Admin'
-}
+    }
 	```
 
 	On Bash, use `read -rs auth_password`, pipe it with `printf '%s\n' "$auth_password" | php unclecheah/backend/auth/bin/create-user.php test-admin admin 'Test Admin'`, then `unset auth_password`.

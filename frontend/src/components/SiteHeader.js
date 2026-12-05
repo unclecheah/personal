@@ -8,7 +8,7 @@ export class SiteHeader {
 
 	render() {
 		this.element = $("<header>", { class: "site-header" })
-			.append(this.createBrand(), this.createNavigation())[0];
+			.append(this.createBrand(), this.createNavigation(), this.createAccount())[0];
 		return this.element;
 	}
 
@@ -28,8 +28,21 @@ export class SiteHeader {
 			$list.append(this.createNavItem(item));
 		}
 
-		return $("<nav>", { "aria-label": "Main navigation" })
+		return $("<nav>", { class: "site-header__nav", "aria-label": "Main navigation" })
 			.append($list);
+	}
+
+	createAccount() {
+		this.accountButton = $("<button>", { class: "site-action", type: "button" })[0];
+		this.accountStatus = $("<span>", { class: "site-header__account-status", role: "status" })[0];
+		this.setSignedIn(false);
+		return $("<div>", { class: "site-header__account" }).append(this.accountButton, this.accountStatus);
+	}
+
+	setSignedIn(signedIn) {
+		this.accountButton.textContent = signedIn ? "Sign out" : "Sign in";
+		if (signedIn) this.accountButton.removeAttribute("aria-haspopup");
+		else this.accountButton.setAttribute("aria-haspopup", "dialog");
 	}
 
 	createNavItem(item) {

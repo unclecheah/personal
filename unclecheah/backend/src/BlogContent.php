@@ -8,8 +8,16 @@ final class BlogContent
 
 	public function __construct(string $json)
 	{
-		$blocks = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+		$blocks = json_decode($json, false, 512, JSON_THROW_ON_ERROR);
+		if (!is_array($blocks)) {
+			throw new UnexpectedValueException('The article body must be an ordered list of blocks.');
+		}
 		$this->blocks = array_map([$this, 'validateBlock'], $blocks);
+	}
+
+	public function blocks(): array
+	{
+		return $this->blocks;
 	}
 
 	public function imageIds(): array
@@ -30,8 +38,12 @@ final class BlogContent
 		return 'uploads/blog/' . $path;
 	}
 
-	private function validateBlock(array $block): array
+	private function validateBlock(mixed $block): array
 	{
+		if (!$block instanceof stdClass) {
+			throw new UnexpectedValueException('Invalid article block.');
+		}
+		$block = (array) $block;
 		$type = $block['type'] ?? null;
 		if (in_array($type, ['paragraph', 'heading'], true) && is_string($block['text'] ?? null)) {
 			return ['type' => $type, 'text' => $block['text']];

@@ -2,6 +2,8 @@
 @use "base";
 @use "shell";
 @use "header";
+@use "site-action";
+@use "sign-in-dialog";
 @use "footer";
 @use "hero";
 @use "home";
@@ -10,3 +12,4 @@
 @use "content-page";
 @use "blog-page";
 @use "article-page";
+@use "blog-editor";
