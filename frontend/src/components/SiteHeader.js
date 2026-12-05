@@ -65,11 +65,11 @@ export class SiteHeader {
 		return $("<li>").append($label);
 	}
 
-	setActive(path) {
+	setActive(path, current = "page") {
 		if (!this.element) return;
 		for (const link of this.element.querySelectorAll("[data-route]")) {
 			if (link.dataset.route === path) {
-				link.setAttribute("aria-current", "page");
+				link.setAttribute("aria-current", current);
 			} else {
 				link.removeAttribute("aria-current");
 			}

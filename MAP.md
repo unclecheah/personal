@@ -42,6 +42,7 @@ unclecheah/
 | URL hash | Page | Content source |
 | --- | --- | --- |
 | `#/` or an empty hash | Home | `SiteConfig` and `BlogService` |
+| `#projects` | Project cards on Home | `SiteConfig.projects` |
 | `#/about` | About | `SiteConfig.about` |
 | `#/cv` | CV | `CvService.getCv()` → `/api/cv.php` → `unclecheah/content/cv.json` |
 | `#/blog` | Blog listing | `SiteConfig.blog` and `BlogService.getPosts()` |
@@ -51,7 +52,7 @@ unclecheah/
 | `#/editor/blog/edit/:slug` | Edit post | Protected editor form with the stored ordered blocks |
 | Unmatched hash | Home fallback | Same as Home |
 
-A valid article route with an unknown slug shows an article-specific “not found” page. The Projects item in the header is currently disabled. The external project links are on the homepage.
+A valid article route with an unknown slug shows an article-specific “not found” page. The **Projects** link in the header opens the homepage and moves focus to the section with the external project links.
 
 ## File map
 
@@ -134,7 +135,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `HomeHero.js` | Renders the greeting, tagline, interests, action links, and hero artwork. |
 | `BlogPreviewList.js` | Displays compact cards in API order and shows a local message if the blog API is unavailable. |
 | `BlogPostCard.js` | Renders compact or full cards with a cover image or icon. Links to articles when there is a slug and shows tags on full cards. |
-| `ProjectLinks.js` | Groups the project cards and supplies an empty state. |
+| `ProjectLinks.js` | Renders the focusable Projects section with project cards and an empty state. |
 | `ProjectCard.js` | Renders a project as a card. Valid HTTP(S) URLs open in a new tab with opener protection. |
 | `PageIntro.js` | Renders a shared page introduction with a short label, title, and lead paragraph. |
 | `InfoCard.js` | Renders the heading and the content of About cards and CV rows. Keeps descriptions and bullet points together. |
@@ -181,6 +182,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |
 | `tests/CvRoute.test.js` | Checks runtime CV loading, refreshed content, and error handling at the CV route. |
 | `tests/BlogRoute.test.js` | Checks blog requests, ordered article blocks, and empty, unavailable, and missing-post states. |
+| `tests/ProjectsRoute.test.js` | Checks the Projects link from Home and About, direct URLs, and focus on the project cards. |
 | `tests/SignInDialog.test.js` | Checks dialog success and error states, theme scoping, duplicate submissions, and loading overlay cleanup. |
 | `tests/SiteAccount.test.js` | Checks session startup, in-place sign-in updates, restricted routes, block ordering, and explicit publication in the UI. |
 | `tests/ThemeController.test.js` | Checks the default theme, switching themes, and rejection of unsupported themes. |

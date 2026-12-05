@@ -70,6 +70,6 @@ export const SiteConfig = Object.freeze({
 		{ label: "About", href: "#/about", route: "/about" },
 		{ label: "CV", href: "#/cv", route: "/cv" },
 		{ label: "Blog", href: "#/blog", route: "/blog" },
-		{ label: "Projects", href: null }
+		{ label: "Projects", href: "#projects", route: "/projects" }
 	]
 });

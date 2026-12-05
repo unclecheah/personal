@@ -61,7 +61,8 @@
 			color: var(--color-muted);
 		}
 
-		&[aria-current="page"] {
+		&[aria-current="page"],
+		&[aria-current="location"] {
 			background: var(--color-surface);
 			color: var(--color-accent);
 		}

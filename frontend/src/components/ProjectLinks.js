@@ -9,10 +9,13 @@ export class ProjectLinks {
 	render() {
 		return $("<section>", {
 			class: "home-section",
-			"aria-label": "My little corner of the web"
+			id: "projects",
+			tabindex: -1,
+			"aria-labelledby": "projects-title"
 		}).append(
 			$("<h2>", {
 				class: "home-section__title",
+				id: "projects-title",
 				text: "My little corner of the web"
 			}),
 			this.createCards()

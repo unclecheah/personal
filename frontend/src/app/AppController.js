@@ -47,6 +47,7 @@ export class AppController {
 			outlet: this.shell.getOutlet(),
 			routes: {
 				"/": () => this.createHomePage(),
+				"/projects": () => this.createHomePage(),
 				"/about": () => new AboutPage(this.config.about).render(),
 				"/cv": async () => {
 					const cv = await this.cvService.getCv();
@@ -146,12 +147,18 @@ export class AppController {
 
 	handleRouteChange(path, page) {
 		const navigationPath = path.startsWith("/blog/") || this.isEditorPath(path) ? "/blog" : path;
-		this.shell.header.setActive(navigationPath);
+		const isProjects = path === "/projects";
+		this.shell.header.setActive(navigationPath, isProjects ? "location" : "page");
 		this.updateBlogActions(page);
 		const item = this.config.navigation.find(entry => entry.route === navigationPath);
 		const pageTitle = page.dataset.pageTitle || item?.label;
 		document.title = pageTitle
 			? `${pageTitle} · ${this.config.siteName}`
 			: this.config.siteName;
+		if (isProjects) {
+			const projects = page.querySelector("#projects");
+			projects.focus({ preventScroll: true });
+			projects.scrollIntoView({ block: "start" });
+		}
 	}
 }
