@@ -2,7 +2,7 @@
 
 The site introduces Andrew Cheah, presents his CV and interests, and links to the CD Choir and photo gallery websites. It currently runs in the browser as a Vite app. JavaScript classes build the pages with jQuery, Sass provides the styles, and Bootstrap Icons supplies the icons.
 
-The CV and blog pages load their content from PHP. The blog API reads published posts from MySQL or MariaDB. The sign-in dialog is part of the main frontend build, and the frontend and PHP API share the same public origin in production.
+The CV, blog, and Projects pages load their content from PHP. The CV and project catalog come from editable JSON files. The blog API reads published posts from MySQL or MariaDB. The sign-in dialog is part of the main frontend build, and the frontend and PHP API share the same public origin in production.
 
 ## Shared-host directory structure
 
@@ -15,20 +15,23 @@ public_html/
 ├── images/                      From frontend/dist/
 ├── api/
 │   ├── cv.php
+│   ├── projects.php
 │   ├── blog.php
 │   ├── auth/                    Session, sign-in, and sign-out
 │   └── blog-editor/             Protected post reads and writes
 └── uploads/
-    └── blog/                    Published blog images, when added
+    ├── blog/                    Published blog images, when added
+    └── projects/                Project images that can be added independently
 unclecheah/
 ├── backend/
 │   ├── config/
 │   │   ├── database.php         Public blog connection
 │   │   └── database.editor.php  Blog writer connection
 │   ├── auth/                    Private auth config, code, and session files
-│   └── src/                     CV reader, blog repositories, and block validation
+│   └── src/                     Content readers, blog repositories, and block validation
 └── content/
-    └── cv.json
+    ├── cv.json
+    └── projects.json
 ```
 
 ## Startup and navigation
@@ -41,8 +44,8 @@ unclecheah/
 
 | URL hash | Page | Content source |
 | --- | --- | --- |
-| `#/` or an empty hash | Home | `SiteConfig` and `BlogService` |
-| `#projects` | Project cards on Home | `SiteConfig.projects` |
+| `#/` or an empty hash | Home | `SiteConfig`, `BlogService`, and `ProjectsService` |
+| `#/projects` or `#projects` | Projects listing | `ProjectsService.getProjects()` → `/api/projects.php` → `unclecheah/content/projects.json` |
 | `#/about` | About | `SiteConfig.about` |
 | `#/cv` | CV | `CvService.getCv()` → `/api/cv.php` → `unclecheah/content/cv.json` |
 | `#/blog` | Blog listing | `SiteConfig.blog` and `BlogService.getPosts()` |
@@ -52,7 +55,7 @@ unclecheah/
 | `#/editor/blog/edit/:slug` | Edit post | Protected editor form with the stored ordered blocks |
 | Unmatched hash | Home fallback | Same as Home |
 
-A valid article route with an unknown slug shows an article-specific “not found” page. The **Projects** link in the header opens the homepage and moves focus to the section with the external project links.
+A valid article route with an unknown slug shows an article-specific “not found” page. The homepage shows the first two projects and links to the full listing.
 
 ## File map
 
@@ -67,7 +70,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `frontend/index.html` | HTML entry, site metadata, `#app` mount point, and JavaScript entry reference. |
 | `frontend/package.json` | Dependencies and npm commands for development, building, previewing, and testing. |
 | `frontend/package-lock.json` | Locked dependency versions used by `npm ci`. |
-| `frontend/vite.config.js` | Forwards `/api/` and `/uploads/blog/` requests to the local PHP server in development and preview. |
+| `frontend/vite.config.js` | Forwards `/api/`, `/uploads/blog/`, and `/uploads/projects/` to PHP in development and preview. |
 | `frontend/src/main.js` | Imports Sass and Bootstrap Icons, then starts the app. |
 
 ### PHP, runtime content, and database
@@ -75,11 +78,13 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | File | Responsibility |
 | --- | --- |
 | `public_html/api/cv.php` | Public endpoint that serves the latest CV JSON with no-store caching. Returns an error if the content file is unreadable or malformed. |
+| `public_html/api/projects.php` | Public GET endpoint that serves the current project catalog with no-store caching. |
 | `public_html/api/blog.php` | Public read-only JSON endpoint for published post summaries and individual posts. |
 | `public_html/api/auth/` | PHP entry points for session state, sign-in, sign-out, and the permission-protected sample. |
 | `public_html/api/blog-editor/` | PHP entry points for the management list, editor form data, and draft or publication writes. |
 | `unclecheah/backend/auth/` | Private authentication classes, configuration templates, migration, user provisioning, and HTTP smoke test. |
-| `unclecheah/backend/src/CvContent.php` | Reads and checks the syntax of the JSON file. |
+| `unclecheah/backend/src/JsonContent.php` | Reads and decodes the private JSON files for CV and Projects. |
+| `unclecheah/backend/src/ProjectContent.php` | Validates project entries and builds the public catalog in file order. |
 | `unclecheah/backend/src/BlogRepository.php` | Queries published posts, tags, and media through PDO and builds the public response. |
 | `unclecheah/backend/src/BlogEditorApi.php` | Requires the editor permission and checks the CSRF token on writes before opening the writer connection. |
 | `unclecheah/backend/src/BlogEditorRepository.php` | Finds and saves editable posts, checks image references and revisions, and manages publication dates and status. |
@@ -91,11 +96,13 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `unclecheah/backend/database/001_create_blog_tables.sql` | Creates the blog posts, categories, tags, post-tag links, and media tables. |
 | `unclecheah/backend/tests/blog_schema_smoke.php` | Verifies the schema with a sample article in a transaction and rolls back the fixture rows. |
 | `unclecheah/backend/tests/blog_api_smoke.mjs` | Checks the public blog endpoint over HTTP using the sample database. |
+| `unclecheah/backend/tests/projects_api_smoke.mjs` | Checks live catalog updates, validation, and the shared CV reader through a temporary PHP server. |
 | `unclecheah/backend/tests/blog_editor_http_smoke.mjs` | Runs the editor over HTTP with temporary accounts, checks access and publication, and removes the rows it creates. |
 | `unclecheah/backend/tests/fixtures/blog_editor_accounts.php` | Confirms the disposable database name and removes rows created by the editor smoke test. |
 | `unclecheah/backend/tests/fixtures/blog_api.sql` | Seed data for an empty test database, including a post with inline media, a draft, and a future post. |
 | `unclecheah/backend/tests/fixtures/paper-arrow.png` | Graph-paper diagram used as the test post’s cover and inline image. |
 | `unclecheah/content/cv.json` | The editable CV introduction, sections, and bullet points. Uploaded separately from the frontend build. |
+| `unclecheah/content/projects.json` | The editable and ordered list of project cards. Uploaded separately from the frontend build. |
 
 ### Application, configuration, and data (`frontend/src/`)
 
@@ -105,19 +112,21 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `app/SiteAccount.js` | Tracks the auth session, updates the header, opens the sign-in dialog, and reports permission changes to the current route. |
 | `app/PageRouter.js` | Handles hash changes, matches static and dynamic routes, and mounts pages or route status messages. |
 | `app/ThemeController.js` | Applies `cosy-dark` or `cosy-light` through `data-theme` on the document root. |
-| `config/SiteConfig.js` | Holds the site name, shared logo URL, default theme, navigation, hero, project links, About copy, and blog listing settings. |
+| `config/SiteConfig.js` | Holds the site name, shared logo URL, default theme, navigation, hero, About copy, and blog and Projects page settings. |
 | `services/BlogService.js` | Fetches post summaries and individual articles from `/api/blog.php`. Maps a missing article to the article not found state. |
 | `services/BlogEditorService.js` | Calls the protected editor endpoints through the same auth client and refreshes the session after access errors. |
 | `services/CvService.js` | Fetches and validates the CV data at runtime. |
+| `services/ProjectsService.js` | Requests the current project catalog for the homepage and Projects page. |
 
 ### Pages (`frontend/src/pages/`)
 
 | File | Responsibility |
 | --- | --- |
-| `HomePage.js` | Composes the hero, compact blog previews, and external project cards. |
+| `HomePage.js` | Composes the hero, compact blog previews, and project previews with a link to the full listing. |
 | `AboutPage.js` | Renders the biography introduction and interest cards. |
 | `CvPage.js` | Renders the CV introduction and its sections as rows that stack on narrow screens. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
+| `ProjectsPage.js` | Renders the Projects introduction and full card grid. |
 | `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
 | `ManageBlogPage.js` | Lists posts with their publication status and an Edit action for each. |
 | `EditBlogPage.js` | Builds the create and edit form and submits draft saves, publication, and unpublication. |
@@ -135,7 +144,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `HomeHero.js` | Renders the greeting, tagline, interests, action links, and hero artwork. |
 | `BlogPreviewList.js` | Displays compact cards in API order and shows a local message if the blog API is unavailable. |
 | `BlogPostCard.js` | Renders compact or full cards with a cover image or icon. Links to articles when there is a slug and shows tags on full cards. |
-| `ProjectLinks.js` | Renders the focusable Projects section with project cards and an empty state. |
+| `ProjectLinks.js` | Renders the shared project card grid, empty state, and unavailable state. |
 | `ProjectCard.js` | Renders a project as a card. Valid HTTP(S) URLs open in a new tab with opener protection. |
 | `PageIntro.js` | Renders a shared page introduction with a short label, title, and lead paragraph. |
 | `InfoCard.js` | Renders the heading and the content of About cards and CV rows. Keeps descriptions and bullet points together. |
@@ -182,7 +191,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |
 | `tests/CvRoute.test.js` | Checks runtime CV loading, refreshed content, and error handling at the CV route. |
 | `tests/BlogRoute.test.js` | Checks blog requests, ordered article blocks, and empty, unavailable, and missing-post states. |
-| `tests/ProjectsRoute.test.js` | Checks the Projects link from Home and About, direct URLs, and focus on the project cards. |
+| `tests/ProjectsRoute.test.js` | Checks Projects navigation, homepage preview limits, catalog refreshes, and empty and error states. |
 | `tests/SignInDialog.test.js` | Checks dialog success and error states, theme scoping, duplicate submissions, and loading overlay cleanup. |
 | `tests/SiteAccount.test.js` | Checks session startup, in-place sign-in updates, restricted routes, block ordering, and explicit publication in the UI. |
 | `tests/ThemeController.test.js` | Checks the default theme, switching themes, and rejection of unsupported themes. |
@@ -218,13 +227,31 @@ To test the built frontend, run `npm run build` and then `npm run preview` from 
 1. From `frontend/`, run `npm run build` to generate `frontend/dist/`, including the sign-in dialog and logo.
 2. Upload the **contents** of `frontend/dist/` and local `public_html/` into the existing `public_html/` on the host. Merge the uploads so `index.html`, `assets/`, `images/`, and `api/` sit directly inside the host’s `public_html/`.
 3. Upload `unclecheah/` alongside the host’s `public_html/`, keeping `backend/` and `content/` inside it. Auth and the editor use PHP 8.1 syntax. Follow the PHP version, extension, session directory, and HTTPS checks in [AUTH.md](AUTH.md#2-reuse-cubeoverlay-and-sessionmgr) before enabling sign-in on the host. Create private configuration files separately on the host.
-4. On the deployed domain, confirm that `/#/cv` loads and sign in from the header to check the auth API.
+4. On the deployed domain, confirm that `/#/cv` and `/#/projects` load, then sign in from the header to check the auth API.
 
-For later frontend releases, upload the new `dist/` contents and preserve `api/`. For a CV-only update, upload `unclecheah/content/cv.json` and refresh the CV page. No frontend rebuild is needed for that edit.
+For later frontend releases, upload the new `dist/` contents and preserve `api/`. Upload CV and project catalog edits directly to `unclecheah/content/` and reload the affected page.
 
 ### Test on a subdomain with an assigned document root
 
 Find the document root assigned to the subdomain in the hosting panel. Upload the same two sets of public files into that folder, then check `/api/cv.php` and `/#/cv` on the subdomain. The PHP endpoint looks for `unclecheah/` alongside the assigned root. If the subdomain’s root and the main site’s `public_html/` have the same parent, they share the same `unclecheah/` folder and a CV edit affects both sites. Use the existing CV for that test when you want to leave the live content as it is.
+
+## Edit the project catalog
+
+1. Open `unclecheah/content/projects.json` and add an object to the array. The file order controls the Projects grid, and the first two entries also appear on the homepage.
+2. Give each project a `title` and `description`. Add an optional `href` with its full HTTP or HTTPS URL.
+3. For an optional image, set `imageSrc` to a path under `images/` or `uploads/projects/`, such as `uploads/projects/new-tool.png`. Use letters, digits, hyphens, or underscores in each path segment. The extension can be `jpg`, `jpeg`, `png`, `webp`, `avif`, or `gif`.
+4. Upload catalog changes to `unclecheah/content/projects.json`. For new artwork outside the frontend build, put the file in `public_html/uploads/projects/`. Reload `/#/projects` to check the result.
+
+```json
+{
+	"title": "New tool",
+	"description": "A short description of the project.",
+	"imageSrc": "uploads/projects/new-tool.png",
+	"href": "https://example.org/new-tool"
+}
+```
+
+Run `node --test unclecheah/backend/tests/projects_api_smoke.mjs` from the repository root to verify runtime updates in an isolated PHP installation. The test uses a temporary copy of the catalog.
 
 ## Blog database setup
 

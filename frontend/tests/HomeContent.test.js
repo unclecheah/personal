@@ -75,10 +75,12 @@ test("missing or unsupported project URLs produce plain cards", () => {
 	}
 });
 
-test("the homepage composes the hero, supplied posts, and configured projects", () => {
-	const page = new HomePage(SiteConfig, []).render();
+test("the homepage composes the hero, supplied posts, and project previews", () => {
+	const projects = ["First", "Second", "Third"].map(title => ({ title, description: "Project description" }));
+	const page = new HomePage(SiteConfig, [], projects).render();
 	assert.equal(page.querySelectorAll("h1").length, 1);
 	assert.equal(page.querySelectorAll(".home-section").length, 2);
-	assert.equal(page.querySelectorAll(".project-card").length, SiteConfig.projects.length);
+	assert.deepEqual([...page.querySelectorAll(".project-card__title")].map(heading => heading.textContent), ["First", "Second"]);
+	assert.equal(page.querySelector(".home-section__action").getAttribute("href"), "#/projects");
 	assert.match(page.textContent, /No posts yet/);
 });

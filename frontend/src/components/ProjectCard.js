@@ -1,8 +1,9 @@
 import $ from "jquery";
 
 export class ProjectCard {
-	constructor(project) {
+	constructor(project, { headingLevel = 3 } = {}) {
 		this.project = project;
+		this.headingLevel = headingLevel;
 	}
 
 	render() {
@@ -55,7 +56,7 @@ export class ProjectCard {
 		const $details = $("<div>", {
 			class: "project-card__details"
 		}).append(
-			$("<h3>", { text: this.project.title }),
+			$(`<h${this.headingLevel}>`, { class: "project-card__title", text: this.project.title }),
 			$("<p>", { text: this.project.description })
 		);
 

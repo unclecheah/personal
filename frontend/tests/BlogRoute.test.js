@@ -4,6 +4,7 @@ import { JSDOM } from "jsdom";
 import { SiteConfig } from "../src/config/SiteConfig.js";
 import { BlogService } from "../src/services/BlogService.js";
 
+const project = { title: "Sample project", description: "A project description" };
 const dom = new JSDOM('<div id="app"></div>', { url: "http://localhost/" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
@@ -25,7 +26,8 @@ async function startBlog(t, hash, fetchBlog) {
 	const app = new AppController({
 		root: document.getElementById("app"),
 		config: SiteConfig,
-		blogService: new BlogService(fetchBlog)
+		blogService: new BlogService(fetchBlog),
+		projectsService: { getProjects: async () => [project] }
 	});
 	t.after(() => app.router.stop());
 	await app.start();
@@ -85,7 +87,7 @@ test("an empty blog shows the listing empty state", async t => {
 test("an API outage leaves the homepage available and shows a route error for the blog", async t => {
 	const app = await startBlog(t, "/", async () => new Response(null, { status: 500 }));
 	assert.ok(document.querySelector(".home-hero"));
-	assert.equal(document.querySelectorAll(".project-card").length, SiteConfig.projects.length);
+	assert.equal(document.querySelector(".project-card__title").textContent, project.title);
 	assert.match(document.querySelector(".home-section__empty").textContent, /temporarily unavailable/);
 	dom.reconfigure({ url: "http://localhost/#/blog" });
 	await app.router.renderCurrent();

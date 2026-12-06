@@ -30,9 +30,8 @@
 	}
 
 	&__empty { color: var(--color-muted); }
+	&__action { margin-block-start: 0.75rem; }
 }
-
-#projects { scroll-margin-block-start: 0.875rem; }
 
 @media (max-width: 60rem) {
 	.home-page__sections { grid-template-columns: minmax(0, 1fr); }

@@ -6,6 +6,7 @@ import { HomePage } from "../pages/HomePage.js";
 import { AboutPage } from "../pages/AboutPage.js";
 import { CvPage } from "../pages/CvPage.js";
 import { BlogPage } from "../pages/BlogPage.js";
+import { ProjectsPage } from "../pages/ProjectsPage.js";
 import { ArticlePage } from "../pages/ArticlePage.js";
 import { EditBlogPage } from "../pages/EditBlogPage.js";
 import { ManageBlogPage } from "../pages/ManageBlogPage.js";
@@ -13,10 +14,14 @@ import { BLOG_EDITOR_PATH, NEW_POST_PATH } from "../components/BlogEditorActions
 import { BlogEditorService } from "../services/BlogEditorService.js";
 import { BlogService } from "../services/BlogService.js";
 import { CvService } from "../services/CvService.js";
+import { ProjectsService } from "../services/ProjectsService.js";
 import AuthClient from "../components/auth/AuthClient.js";
 
 export class AppController {
-	constructor({ root, config, blogService = null, cvService = new CvService(), authClient = new AuthClient() }) {
+	constructor({
+		root, config, blogService = null, cvService = new CvService(),
+		projectsService = new ProjectsService(), authClient = new AuthClient()
+	}) {
 		if (!root) {
 			throw new Error("The #app element was not found.");
 		}
@@ -27,6 +32,7 @@ export class AppController {
 		this.shell = new AppShell(config);
 		this.blogService = blogService ?? new BlogService();
 		this.cvService = cvService;
+		this.projectsService = projectsService;
 		this.account = new SiteAccount(authClient, config.logoUrl);
 		this.blogEditor = new BlogEditorService(authClient, () => this.account.refresh().catch(() => {}));
 		this.router = null;
@@ -47,7 +53,7 @@ export class AppController {
 			outlet: this.shell.getOutlet(),
 			routes: {
 				"/": () => this.createHomePage(),
-				"/projects": () => this.createHomePage(),
+				"/projects": async () => new ProjectsPage(this.config.projects, await this.projectsService.getProjects()).render(),
 				"/about": () => new AboutPage(this.config.about).render(),
 				"/cv": async () => {
 					const cv = await this.cvService.getCv();
@@ -136,29 +142,25 @@ export class AppController {
 	}
 
 	async createHomePage() {
-		let posts = null;
-		try {
-			posts = await this.blogService.getPosts();
-		} catch {
-			// The rest of the homepage is available even if the blog is down.
-		}
-		return new HomePage(this.config, posts).render();
+		const [posts, projects] = await Promise.allSettled([
+			this.blogService.getPosts(),
+			this.projectsService.getProjects()
+		]);
+		return new HomePage(
+			this.config,
+			posts.status === "fulfilled" ? posts.value : null,
+			projects.status === "fulfilled" ? projects.value : null
+		).render();
 	}
 
 	handleRouteChange(path, page) {
 		const navigationPath = path.startsWith("/blog/") || this.isEditorPath(path) ? "/blog" : path;
-		const isProjects = path === "/projects";
-		this.shell.header.setActive(navigationPath, isProjects ? "location" : "page");
+		this.shell.header.setActive(navigationPath);
 		this.updateBlogActions(page);
 		const item = this.config.navigation.find(entry => entry.route === navigationPath);
 		const pageTitle = page.dataset.pageTitle || item?.label;
 		document.title = pageTitle
 			? `${pageTitle} · ${this.config.siteName}`
 			: this.config.siteName;
-		if (isProjects) {
-			const projects = page.querySelector("#projects");
-			projects.focus({ preventScroll: true });
-			projects.scrollIntoView({ block: "start" });
-		}
 	}
 }

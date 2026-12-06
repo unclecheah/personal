@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-final class CvContent
+final class JsonContent
 {
 	private string $path;
 
@@ -11,14 +11,13 @@ final class CvContent
 		$this->path = $path;
 	}
 
-	public function readJson(): string
+	public function read()
 	{
 		$json = @file_get_contents($this->path);
 		if ($json === false) {
-			throw new RuntimeException('The CV file could not be read.');
+			throw new RuntimeException('The content file could not be read.');
 		}
 
-		json_decode($json, false, 512, JSON_THROW_ON_ERROR);
-		return $json;
+		return json_decode($json, false, 512, JSON_THROW_ON_ERROR);
 	}
 }

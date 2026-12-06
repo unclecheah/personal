@@ -13,20 +13,11 @@ export const SiteConfig = Object.freeze({
 		intro: "Notes on teaching, small projects, and what I learn along the way."
 	},
 
-	projects: [
-		{
-			title: "CD Choir",
-			description: "Music, scores, and a shared space for the choir.",
-			imageSrc: "images/project-choir.png",
-			href: "https://choir.unclecheah.com/"
-		},
-		{
-			title: "Photo gallery",
-			description: "A collection of places, moments, and everyday discoveries.",
-			imageSrc: "images/project-photos.png",
-			href: "https://photos.unclecheah.com/"
-		}
-	],
+	projects: {
+		previewCount: 2,
+		title: "Projects",
+		intro: "A collection of sites and tools I’m working on."
+	},
 
 	about: {
 		eyebrow: "A little about me",
@@ -70,6 +61,6 @@ export const SiteConfig = Object.freeze({
 		{ label: "About", href: "#/about", route: "/about" },
 		{ label: "CV", href: "#/cv", route: "/cv" },
 		{ label: "Blog", href: "#/blog", route: "/blog" },
-		{ label: "Projects", href: "#projects", route: "/projects" }
+		{ label: "Projects", href: "#/projects", route: "/projects" }
 	]
 });

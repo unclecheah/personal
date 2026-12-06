@@ -2,40 +2,25 @@ import $ from "jquery";
 import { ProjectCard } from "./ProjectCard.js";
 
 export class ProjectLinks {
-	constructor(projects = []) {
+	constructor(projects = [], { headingLevel = 3 } = {}) {
 		this.projects = projects;
+		this.headingLevel = headingLevel;
 	}
 
 	render() {
-		return $("<section>", {
-			class: "home-section",
-			id: "projects",
-			tabindex: -1,
-			"aria-labelledby": "projects-title"
-		}).append(
-			$("<h2>", {
-				class: "home-section__title",
-				id: "projects-title",
-				text: "My little corner of the web"
-			}),
-			this.createCards()
-		)[0];
-	}
-
-	createCards() {
-		if (!this.projects.length) {
+		if (!this.projects?.length) {
 			return $("<p>", {
-				class: "home-section__empty",
-				text: "More projects to come."
-			});
+				class: "project-links__message",
+				text: this.projects === null ? "Projects are temporarily unavailable." : "More projects to come."
+			})[0];
 		}
 
 		const $cards = $("<div>", { class: "project-links" });
 
 		for (const project of this.projects) {
-			$cards.append(new ProjectCard(project).render());
+			$cards.append(new ProjectCard(project, { headingLevel: this.headingLevel }).render());
 		}
 
-		return $cards;
+		return $cards[0];
 	}
 }
