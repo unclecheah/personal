@@ -48,6 +48,7 @@ unclecheah/
 | `#/projects` or `#projects` | Projects listing | `ProjectsService.getProjects()` → `/api/projects.php` → `unclecheah/content/projects.json` |
 | `#/about` | About | `SiteConfig.about` |
 | `#/cv` | CV | `CvService.getCv()` → `/api/cv.php` → `unclecheah/content/cv.json` |
+| `#/cv?section=experience` | CV section | Same CV content, with focus on the named section heading |
 | `#/blog` | Blog listing | `SiteConfig.blog` and `BlogService.getPosts()` |
 | `#/blog/:slug` | Individual article | `BlogService.getPost(slug)` |
 | `#/editor/blog` | Manage posts | Protected editor list with draft, published, and scheduled posts |
@@ -101,7 +102,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `unclecheah/backend/tests/fixtures/blog_editor_accounts.php` | Confirms the disposable database name and removes rows created by the editor smoke test. |
 | `unclecheah/backend/tests/fixtures/blog_api.sql` | Seed data for an empty test database, including a post with inline media, a draft, and a future post. |
 | `unclecheah/backend/tests/fixtures/paper-arrow.png` | Graph-paper diagram used as the test post’s cover and inline image. |
-| `unclecheah/content/cv.json` | The editable CV introduction, sections, and bullet points. Uploaded separately from the frontend build. |
+| `unclecheah/content/cv.json` | The editable CV introduction, section order, and dated entries. Uploaded separately from the frontend build. |
 | `unclecheah/content/projects.json` | The editable and ordered list of project cards. Uploaded separately from the frontend build. |
 
 ### Application, configuration, and data (`frontend/src/`)
@@ -124,7 +125,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | --- | --- |
 | `HomePage.js` | Composes the hero, compact blog previews, and project previews with a link to the full listing. |
 | `AboutPage.js` | Renders the biography introduction and interest cards. |
-| `CvPage.js` | Renders the CV introduction and its sections as rows that stack on narrow screens. |
+| `CvPage.js` | Renders the CV introduction, section navigation, and grouped entries. Focuses the section heading for a direct section link. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
 | `ProjectsPage.js` | Renders the Projects introduction and full card grid. |
 | `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
@@ -148,6 +149,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `ProjectCard.js` | Renders a project as a card. Valid HTTP(S) URLs open in a new tab with opener protection. |
 | `PageIntro.js` | Renders a shared page introduction with a short label, title, and lead paragraph. |
 | `InfoCard.js` | Renders the heading and the content of About cards and CV rows. Keeps descriptions and bullet points together. |
+| `CvEntry.js` | Renders a CV entry's title, optional organization and dates, and supporting text or bullet points. |
 
 ### Auth component (`frontend/src/components/auth/`)
 
@@ -175,7 +177,8 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `_home.scss` | Homepage section layout, headings, and empty states. |
 | `_blog-preview.scss` | Compact blog preview list and card styles. |
 | `_project-card.scss` | Project card styles and responsive grid. |
-| `_content-page.scss` | Shared page introductions, About interest cards, and responsive CV rows. |
+| `_content-page.scss` | Shared page introductions, About interest cards, and summary rows. |
+| `_cv-page.scss` | Styles green section headings, section links, stacked summaries, and responsive dated entries. |
 | `_blog-page.scss` | Blog listing grid, short cover thumbnails, and post cards. |
 | `_article-page.scss` | Article headers, compact covers, readable body width, and missing-article layout. |
 | `_blog-editor.scss` | Responsive editor action placement, management list, and post form layout. |
@@ -189,7 +192,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `public/images/project-choir.png` | CD Choir card artwork. |
 | `public/images/project-photos.png` | Photo gallery card artwork. |
 | `tests/HomeContent.test.js` | Checks homepage composition, preview order, empty states, text rendering, and external project link behaviour using jsdom. |
-| `tests/CvRoute.test.js` | Checks runtime CV loading, refreshed content, and error handling at the CV route. |
+| `tests/CvRoute.test.js` | Checks runtime CV loading, section navigation, support for the summary format, and invalid entry handling. |
 | `tests/BlogRoute.test.js` | Checks blog requests, ordered article blocks, and empty, unavailable, and missing-post states. |
 | `tests/ProjectsRoute.test.js` | Checks Projects navigation, homepage preview limits, catalog refreshes, and empty and error states. |
 | `tests/SignInDialog.test.js` | Checks dialog success and error states, theme scoping, duplicate submissions, and loading overlay cleanup. |
@@ -234,6 +237,12 @@ For later frontend releases, upload the new `dist/` contents and preserve `api/`
 ### Test on a subdomain with an assigned document root
 
 Find the document root assigned to the subdomain in the hosting panel. Upload the same two sets of public files into that folder, then check `/api/cv.php` and `/#/cv` on the subdomain. The PHP endpoint looks for `unclecheah/` alongside the assigned root. If the subdomain’s root and the main site’s `public_html/` have the same parent, they share the same `unclecheah/` folder and a CV edit affects both sites. Use the existing CV for that test when you want to leave the live content as it is.
+
+## Edit the CV
+
+Edit `unclecheah/content/cv.json` and reload `/#/cv`. The CV displays sections and entries in file order. Use a unique, lowercase, hyphenated `id` for each section to give it a jump link. Keep an existing ID when renaming its heading so saved URLs still work.
+
+A section can have a `description` and optional `points` for a summary, or an `entries` array for roles, degrees, credentials, or awards. Each entry has a `title` and may also have an `organization`, `dates`, `description`, and `points`. Store dates as display text, for example `Sep 2023 – Present`. Each item in `points` is one bullet.
 
 ## Edit the project catalog
 

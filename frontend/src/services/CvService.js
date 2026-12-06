@@ -21,17 +21,33 @@ export class CvService {
 			&& typeof cv.title === "string"
 			&& typeof cv.intro === "string"
 			&& Array.isArray(cv.sections)
-			&& cv.sections.every(section => this.isValidSection(section));
+			&& cv.sections.every(section => this.isValidSection(section))
+			&& this.hasUniqueSectionIds(cv.sections);
 	}
 
 	isValidSection(section) {
-		return typeof section?.title === "string"
-			&& typeof section.description === "string"
+		if (typeof section?.title !== "string") return false;
+		if (section.id !== undefined && (typeof section.id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(section.id))) return false;
+		if (section.entries !== undefined) {
+			return Boolean(section.id) && Array.isArray(section.entries) && section.entries.every(entry => this.isValidEntry(entry));
+		}
+		return typeof section.description === "string"
 			&& (section.subtitle === undefined || typeof section.subtitle === "string")
-			&& (section.points === undefined || this.isTextList(section.points));
+			&& this.hasValidPoints(section.points);
 	}
 
-	isTextList(items) {
-		return Array.isArray(items) && items.every(item => typeof item === "string");
+	isValidEntry(entry) {
+		return typeof entry?.title === "string"
+			&& [entry.organization, entry.dates, entry.description].every(field => field === undefined || typeof field === "string")
+			&& this.hasValidPoints(entry.points);
+	}
+
+	hasValidPoints(points) {
+		return points === undefined || (Array.isArray(points) && points.every(point => typeof point === "string"));
+	}
+
+	hasUniqueSectionIds(sections) {
+		const ids = sections.map(section => section.id).filter(Boolean);
+		return ids.length === new Set(ids).size;
 	}
 }

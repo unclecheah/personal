@@ -1,25 +1,275 @@
 {
-	"eyebrow": "CV",
-	"title": "The short version.",
-	"intro": "A friendly overview for now. Detailed dates, qualifications, and a downloadable CV can be added once the final content is ready.",
+	"eyebrow": "Curriculum vitae",
+	"title": "Andrew Cheah",
+	"intro": "Senior Lecturer at Nanyang Polytechnic with experience in software engineering, technical leadership, and programme delivery.",
 	"sections": [
 		{
-			"title": "Current work",
-			"subtitle": "Polytechnic lecturer",
-			"description": "Teaching technical subjects, mentoring students, and helping project teams turn requirements into workable solutions.",
-			"points": ["Teaching and learning support", "Final-year and internship mentoring", "Industry project collaboration"]
+			"id": "about",
+			"title": "About",
+			"description": "I enjoy learning new scientific and technical concepts. I have led technical teams across nationalities, cultures, and time zones.",
+			"points": [
+				"An ongoing personal project is building my own website entirely in 3D.",
+				"Interests include automata, computational complexity, 3D graphics, cryptography, mathematics, physics, chess, puzzles, and music."
+			]
 		},
 		{
-			"title": "Topics I return to",
-			"subtitle": "Technology, mathematics, and explanation",
-			"description": "I am especially interested in the places where mathematical ideas become useful tools.",
-			"points": ["Computer graphics and modelling", "Programming physics", "Cryptography and applied mathematics"]
+			"id": "experience",
+			"title": "Experience",
+			"entries": [
+				{
+					"title": "Senior Lecturer",
+					"organization": "Nanyang Polytechnic",
+					"dates": "Sep 2023 – Present"
+				},
+				{
+					"title": "Senior Engineer",
+					"organization": "D’Crypt Pte Ltd",
+					"dates": "Dec 2022 – May 2023",
+					"description": "D’Crypt develops high-security hardware and software for military and commercial customers.",
+					"points": [
+						"Developed C/C++ software for security products and defined interfaces between components, including a zero-trust client.",
+						"The client enabled secure access to VDI and RDP services in untrusted environments, supporting Secure Computing Anywhere.",
+						"Missed a perfect solution to the interview questions by a pair of parentheses."
+					]
+				},
+				{
+					"title": "Program Manager",
+					"organization": "Hewlett-Packard Laboratories",
+					"dates": "Jan 2013 – Nov 2022",
+					"points": [
+						"Led technical teams of about five developers and data scientists. Defined system specifications, architecture, and APIs for projects including a social media application, high-performance computing, and automation. Used Git, Jira, and Jenkins.",
+						"Led work on a real-time resource allocation platform that assigned pooled IT resources based on demand and availability. The team comprised five engineers and two full-time testers.",
+						"Led a team of three engineers on a Bluetooth attendance system that tracked people entering and leaving a room, eliminating manual attendance-taking.",
+						"Managed delivery of large projects, including timelines, resource allocation, and customer communication. Provided recommendations on hiring and performance reviews.",
+						"Managed two AI projects that estimated supply-chain material inventory and time to completion. Each team comprised two data scientists and three engineers.",
+						"Managed a $250K Multi-Access Edge Computing (MEC) project across four locations in Southeast Asia for major telecommunications providers. The team comprised one subject matter expert and three engineers, with support from Saguna.",
+						"Managed the $6M Open 5G Program, Singapore’s first open-standard 5G implementation. It involved four parties and 20 people, with IMDA as the customer in collaboration with Singapore Institute of Technology (SIT)."
+					]
+				},
+				{
+					"title": "Senior Lecturer",
+					"organization": "Nanyang Polytechnic",
+					"dates": "Jul 2009 – Dec 2012",
+					"points": [
+						"Designed and taught games programming courses for full-time students and part-time adult learners. Managed students’ study paths.",
+						"Planned and led overseas study trips, handling risk management and communication with overseas partners.",
+						"Planned timetables and resources for the entire school.",
+						"Awarded the Public Service Ecvellent Service Award (Silver), 2012"
+					]
+				},
+				{
+					"title": "Software Engineer",
+					"organization": "Linden Lab",
+					"dates": "Oct 2007 – Jun 2009",
+					"description": "Linden Lab develops Second Life, a 3D virtual world used by millions of people whose economy has seen billions of dollars in transactions.",
+					"points": [
+						"Selected by the Singapore Economic Development Board for a six-month technology transfer programme in San Francisco. I was the first candidate in Singapore to solve all the interview questions.",
+						"Helped establish the Singapore lab and its working relationship with the US team. Worked on Second Life in C++ and OpenGL."
+					]
+				},
+				{
+					"title": "Regional Release & SCM Lead",
+					"organization": "Comverse Technology, Inc.",
+					"dates": "May 2000 – Oct 2007",
+					"description": "Recruited, built, and managed the APAC release team, which handled cross-functional requests from teams around the world."
+				},
+				{
+					"title": "Software Engineer",
+					"organization": "Motorola Electronics Pte Ltd",
+					"dates": "May 1996 – May 2000",
+					"description": "Managed software releases and configuration. Developed mobile-network software, including the Authentication Center that handled network access and security."
+				},
+				{
+					"title": "Analyst Programmer",
+					"organization": "Singtel Yellow Pages",
+					"dates": "Jul 1993 – May 1996",
+					"description": "Developed in-house MIS applications used to publish the White and Yellow Pages, worked with end users to manage expectations, and handled Unix system and security administration."
+				},
+				{
+					"title": "Intern",
+					"organization": "Institute of Systems Science",
+					"dates": "Apr 1992 – Jan 1993",
+					"description": "Developed software for an AI inference research project."
+				}
+			]
 		},
 		{
-			"title": "Personal projects",
-			"subtitle": "Small tools and useful experiments",
-			"description": "Web projects for choir music and photography, along with experiments in graphics, document tools, and teaching resources.",
-			"points": []
+			"id": "education",
+			"title": "Education",
+			"entries": [
+				{
+					"title": "M.Sc. (EE), Telecommunications",
+					"organization": "National University of Singapore",
+					"dates": "1997 – 1999",
+					"description": "Completed a pioneering part-time Master’s programme in Electrical Engineering in 1.5 years. The usual duration was 2.5 years. Motorola and the National Science and Technology Board supported my studies through scholarships."
+				},
+				{
+					"title": "B.Sc. (Comp & Info Sci), Computer Science",
+					"organization": "National University of Singapore",
+					"dates": "1990 – 1993",
+					"description": "Team lead for all graphics and systems programming projects."
+				}
+			]
+		},
+		{
+			"id": "certifications",
+			"title": "Licenses & certifications",
+			"entries": [
+				{
+					"title": "Unity Junior Programmer",
+					"organization": "Unity",
+					"dates": "Issued Jul 2025"
+				},
+				{
+					"title": "CPR & AED",
+					"organization": "Singapore Resuscitation and First Aid Council",
+					"dates": "Issued Dec 2023 · Expired Dec 2025",
+					"description": "Credential ID CPR+AED-P-0368"
+				},
+				{
+					"title": "Unity Essentials Pathway",
+					"organization": "Unity",
+					"dates": "Issued Sep 2023"
+				},
+				{
+					"title": "Certified Ethical Hacker",
+					"organization": "EC-Council",
+					"dates": "Issued Oct 2005"
+				},
+				{
+					"title": "Merit, Pianoforte Grade 8",
+					"organization": "ABRSM",
+					"dates": "Issued Jul 1986"
+				},
+				{
+					"title": "Theory of Music Grade 8",
+					"organization": "ABRSM",
+					"dates": "Issued Mar 1986"
+				}
+			]
+		},
+		{
+			"id": "volunteering",
+			"title": "Volunteering",
+			"entries": [
+				{
+					"title": "Accompanist",
+					"organization": "Christus Dominus Choir (Christ the King)",
+					"dates": "Oct 2017 – Present"
+				},
+				{
+					"title": "Baritone",
+					"organization": "Risen Christ Choir",
+					"dates": "1993 – 1996"
+				},
+				{
+					"title": "Organist",
+					"organization": "Holy Redeemer Church Klang",
+					"dates": "1985 – 1990"
+				}
+			]
+		},
+		{
+			"id": "publications",
+			"title": "Publications",
+			"entries": [
+				{
+					"title": "Web-Based Test Logging and Statistical Tool",
+					"organization": "Motorola",
+					"dates": "1 Aug 1999",
+					"description": "A web-based tool that logs test results and generates statistics for the tests run."
+				},
+				{
+					"title": "A Generic Unit Test Code Generator",
+					"organization": "National University of Singapore",
+					"dates": "1 Dec 1998",
+					"description": "A tool that generates test cases from a structured test plan."
+				},
+				{
+					"title": "A Generic Unit Test Code Generator",
+					"organization": "Motorola",
+					"dates": "1 Jul 1998",
+					"description": "A tool that generates test cases from a structured test plan."
+				}
+			]
+		},
+		{
+			"id": "awards",
+			"title": "Honors & awards",
+			"entries": [
+				{
+					"title": "Runner-up, Mensa Flash Fiction Writing Competition",
+					"organization": "Mensa Singapore",
+					"dates": "Jan 2015"
+				},
+				{
+					"title": "Consolation, Mensa 25th Anniversary Flash Fiction Writing Competition",
+					"organization": "Mensa Singapore",
+					"dates": "Jan 2014"
+				},
+				{
+					"title": "Bronze, 2012 Halliburton Programming Competition",
+					"organization": "Halliburton",
+					"dates": "Jan 2012"
+				},
+				{
+					"title": "Silver, Public Service Excellent Service Award",
+					"organization": "Public Service",
+					"dates": "Jan 2012"
+				},
+				{
+					"title": "STRAT Scholarship",
+					"organization": "Economic Development Board",
+					"dates": "Jul 2007",
+					"description": "Six-month technology transfer programme at Linden Lab in San Francisco."
+				},
+				{
+					"title": "Special Mention, SMS Logo Design Competition",
+					"organization": "Singapore Mathematical Society",
+					"dates": "Jan 2000"
+				},
+				{
+					"title": "Motorola Excellent Performance Award",
+					"organization": "Motorola",
+					"dates": "Jan 1999"
+				},
+				{
+					"title": "Joint Industry Study Grant",
+					"organization": "National Science & Technology Board",
+					"dates": "Jul 1997",
+					"description": "Accelerated Master’s programme."
+				},
+				{
+					"title": "Motorola Book Prize",
+					"organization": "Motorola",
+					"dates": "Jul 1997",
+					"description": "Accelerated Master’s programme."
+				},
+				{
+					"title": "Gold & Bronze, CRTC Logo Design Competition",
+					"organization": "Motorola",
+					"dates": "Jun 1996"
+				},
+				{
+					"title": "Best Student Awards",
+					"organization": "STAR Klang",
+					"dates": "Nov 1989",
+					"description": "Top student in my high school, placing first in four of five subjects (Physics, Chemistry, Mathematics, and Further Mathematics)."
+				},
+				{
+					"title": "Silver, Computerfest",
+					"dates": "Jun 1989",
+					"description": "District programming competition."
+				},
+				{
+					"title": "School Representative",
+					"organization": "National Mathematics Olympiad",
+					"dates": "Jan 1989"
+				},
+				{
+					"title": "Puzzle-solving prizes"
+				}
+			]
 		}
 	]
 }

@@ -162,5 +162,6 @@ export class AppController {
 		document.title = pageTitle
 			? `${pageTitle} · ${this.config.siteName}`
 			: this.config.siteName;
+		if (path === "/cv") CvPage.focusLinkedSection(page);
 	}
 }
