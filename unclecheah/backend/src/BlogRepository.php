@@ -27,7 +27,7 @@ final class BlogRepository
 
 	public function getPost(string $slug): ?array
 	{
-		$row = $this->query('SELECT ' . self::POST_FIELDS . ', p.body_json' . self::POST_SOURCE
+		$row = $this->query('SELECT ' . self::POST_FIELDS . ', p.body_json, p.created_at, p.updated_at' . self::POST_SOURCE
 			. ' WHERE ' . self::PUBLISHED . ' AND p.slug = ?', [$slug])->fetch();
 		if ($row === false) {
 			return null;
@@ -35,6 +35,8 @@ final class BlogRepository
 
 		$id = (int) $row['id'];
 		$post = $this->summary($row, $this->getTags($id)[$id] ?? []);
+		$post['createdAt'] = $this->utcTimestamp($row['created_at']);
+		$post['updatedAt'] = $this->utcTimestamp($row['updated_at']);
 		$content = new BlogContent($row['body_json']);
 		$post['content'] = $content->withImages($this->getMedia($content->imageIds()));
 		return $post;
@@ -49,8 +51,13 @@ final class BlogRepository
 			'category' => $row['category'],
 			'tags' => $tags,
 			'imageSrc' => $row['storage_path'] === null ? null : BlogContent::imageSrc($row['storage_path']),
-			'publishedAt' => str_replace(' ', 'T', $row['published_at']) . 'Z',
+			'publishedAt' => $this->utcTimestamp($row['published_at']),
 		];
+	}
+
+	private function utcTimestamp(string $value): string
+	{
+		return str_replace(' ', 'T', $value) . 'Z';
 	}
 
 	private function getTags(?int $postId = null): array

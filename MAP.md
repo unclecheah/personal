@@ -128,7 +128,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `CvPage.js` | Renders the CV introduction, section navigation, and grouped entries. Focuses the section heading for a direct section link. |
 | `BlogPage.js` | Loads posts and displays the full listing or an empty state. |
 | `ProjectsPage.js` | Renders the Projects introduction and full card grid. |
-| `ArticlePage.js` | Renders article metadata, cover artwork or fallback icon, and ordered body blocks with inline images and captions. Handles missing articles. |
+| `ArticlePage.js` | Renders article metadata, creation and update times in Singapore time, cover media, and ordered body blocks. Handles missing articles. |
 | `ManageBlogPage.js` | Lists posts with their publication status and an Edit action for each. |
 | `EditBlogPage.js` | Builds the create and edit form and submits draft saves, publication, and unpublication. |
 
@@ -140,7 +140,7 @@ A valid article route with an unknown slug shows an article-specific “not foun
 | `SiteHeader.js` | Renders the site name and logo as one home link, the main navigation, and the sign-in or sign-out button. |
 | `BlogEditorActions.js` | Provides editor paths, action links, and publication status labels. |
 | `BlogEditorField.js` | Builds labelled editor fields and category or media selectors. |
-| `BlogBlockEditor.js` | Adds, removes, moves, and serializes the paragraph, heading, and image blocks in display order. |
+| `BlogBlockEditor.js` | Adds, removes, moves, and serializes paragraph, heading, image, code, and quote blocks in display order. |
 | `SiteFooter.js` | Displays the configured signature and copyright year. |
 | `HomeHero.js` | Renders the greeting, tagline, interests, action links, and hero artwork. |
 | `BlogPreviewList.js` | Displays compact cards in API order and shows a local message if the blog API is unavailable. |
@@ -272,6 +272,8 @@ Store the article body in `blog_posts.body_json` as a JSON array. Each array ite
 | --- | --- | --- | --- |
 | `paragraph` | `text` as a string | | A paragraph |
 | `heading` | `text` as a string | | A level-two heading (`h2`) |
+| `code` | `text` as a string | | A monospace block with indentation and line breaks preserved |
+| `quote` | `text` as a string | | A block quote in the article font, with line breaks and word wrapping |
 | `image` | `mediaId` as a positive integer matching `blog_media.id`, and `alt` as a string | `caption` as a string, or `null` | An inline image with a caption when supplied |
 
 Use plain text for `text`, `alt`, and `caption`. Write descriptive alt text for images that convey information, and use `""` for purely decorative images. The database checks that the body is an array, and PHP validates the individual blocks when serving the article.
@@ -334,7 +336,7 @@ Copy `unclecheah/backend/config/database.example.php` to `database.php` in the s
 | Request | Result |
 | --- | --- |
 | `GET /api/blog.php` | Array of summaries sorted newest first. Each has `slug`, `title`, `excerpt`, `category`, `tags`, `imageSrc`, and `publishedAt`. An empty blog returns `[]`. |
-| `GET /api/blog.php?slug=teaching-rotation-with-a-paper-arrow` | One summary plus `content`, the ordered array of paragraph, heading, and image blocks. |
+| `GET /api/blog.php?slug=teaching-rotation-with-a-paper-arrow` | One summary plus `createdAt` and `updatedAt` in ISO 8601 UTC, and `content` with the ordered body blocks. |
 
 Drafts and future-dated articles are excluded from both requests. A valid but unavailable slug returns `404`. Slugs may contain lowercase letters, digits, and single hyphens between words. Invalid slugs return `400`, non-GET requests return `405`, and server errors return a generic `500` JSON response.
 
@@ -365,6 +367,8 @@ Set `BLOG_API_TEST_URL` to the local Vite origin to run the same test through th
 1. Complete the auth setup in [AUTH.md](AUTH.md). In the active private `auth.php`, add `blog.posts.edit` to the role that should manage the blog. Reload the site after changing the permission map to refresh the browser session.
 2. Create `unclecheah/backend/config/database.editor.php` from `database.editor.example.php`. Use the same schema as the public connection. The editor needs `SELECT`, `INSERT`, and `UPDATE` on `blog_posts` and `SELECT` on `blog_categories` and `blog_media`. Use a dedicated writer on the host and give the public reader `SELECT` on the blog tables.
 3. Sign in on the site and open **Blog**. Choose **New post**, enter a title and slug, and select an existing category. Add and reorder body blocks, then choose **Save draft**. The slug stays fixed after the first save. Cover and inline image selections come from existing `blog_media` rows. Existing post tags carry through an edit.
+   Use **Add code** for a snippet. The editor and article display it in a monospace font, with spaces, tabs, and blank lines preserved.
+   Use **Add quote** for quoted text. It wraps like regular article text, keeps line breaks, and has a border on the left.
 4. Reopen a draft from **Manage posts** or continue in the editor after saving. Choose **Publish** to set its publication time and make it visible on the public blog. For a live article, choose **Publish changes** to update it in place. Saving an already scheduled post preserves its existing publication date.
 5. To take a published or scheduled post down, open it in the editor and choose **Unpublish**. This moves it back to Draft and clears its publication date. Use **Save draft** to save edits still in the form. Choosing **Publish** again sets a new publication date.
 

@@ -49,6 +49,8 @@ test("homepage previews and the blog listing use the API order", async t => {
 });
 
 test("article renders blocks in order with accessible inline media and plain text", async t => {
+	const code = '\nif (a < b) {\n\tconsole.log("<em>Hello</em>");\n\n}\n';
+	const quote = "First line.\n\nA second line with <strong>literal text</strong>.";
 	const image = {
 		type: "image", imageSrc: "uploads/blog/fixtures/paper-arrow.png",
 		alt: "Two arrows on graph paper.", caption: "The arrow before and after rotation.", width: 640, height: 400
@@ -59,19 +61,40 @@ test("article renders blocks in order with accessible inline media and plain tex
 			...summary,
 			content: [
 				{ type: "paragraph", text: "<b>First paragraph</b>" }, image,
-				{ type: "heading", text: "Describe the move" }, { type: "paragraph", text: "Last paragraph" }
+				{ type: "heading", text: "Describe the move" }, { type: "code", text: code },
+				{ type: "quote", text: quote },
+				{ type: "paragraph", text: "Last paragraph" }
 			]
 		});
 	});
 	assert.ok(document.querySelector(".article-page__media--placeholder"));
 	const body = document.querySelector(".article-page__body");
-	assert.deepEqual([...body.children].map(element => element.tagName), ["P", "FIGURE", "H2", "P"]);
+	assert.deepEqual([...body.children].map(element => element.tagName), ["P", "FIGURE", "H2", "PRE", "BLOCKQUOTE", "P"]);
 	assert.equal(body.firstElementChild.textContent, "<b>First paragraph</b>");
 	assert.equal(body.querySelector("b"), null);
 	assert.equal(body.querySelector("img").getAttribute("alt"), image.alt);
 	assert.equal(body.querySelector("img").getAttribute("src"), `/${image.imageSrc}`);
 	assert.equal(body.querySelector("img").getAttribute("width"), "640");
 	assert.equal(body.querySelector("figcaption").textContent, image.caption);
+	const pre = body.querySelector("pre");
+	assert.equal(pre.tabIndex, 0);
+	assert.equal(pre.querySelector("code").textContent, code);
+	assert.equal(pre.querySelector("em"), null);
+	assert.equal(body.querySelector("blockquote").textContent, quote);
+	assert.equal(body.querySelector("blockquote strong"), null);
+});
+
+test("article displays creation and update times in Singapore time", async t => {
+	const createdAt = "2026-08-03T16:05:09Z";
+	const updatedAt = "2026-09-06T09:07:03Z";
+	await startBlog(t, "/blog/paper-arrow", async () => Response.json({ ...summary, createdAt, updatedAt, content: [] }));
+	const dates = document.querySelector(".article-page__dates");
+	assert.equal(dates.previousElementSibling.querySelector("h1").textContent, summary.title);
+	assert.deepEqual([...dates.children].map(item => item.textContent), [
+		"Created: 04 Aug 2026 00:05:09",
+		"Updated: 06 Sep 2026 17:07:03"
+	]);
+	assert.deepEqual([...dates.querySelectorAll("time")].map(item => item.getAttribute("datetime")), [createdAt, updatedAt]);
 });
 
 test("a 404 shows the article not found state", async t => {

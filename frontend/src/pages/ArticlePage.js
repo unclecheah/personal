@@ -1,6 +1,17 @@
 import $ from "jquery";
 import { editPostPath, editorActions, editorLink } from "../components/BlogEditorActions.js";
 
+const postDateFormat = new Intl.DateTimeFormat("en-US", {
+	timeZone: "Asia/Singapore",
+	day: "2-digit",
+	month: "short",
+	year: "numeric",
+	hour: "2-digit",
+	minute: "2-digit",
+	second: "2-digit",
+	hourCycle: "h23"
+});
+
 export class ArticlePage {
 	constructor(post) {
 		this.post = post;
@@ -29,8 +40,30 @@ export class ArticlePage {
 				$("<h1>", { id: "article-title", text: this.post.title }),
 				editorActions(editorLink("Edit post", editPostPath(this.post.slug)))
 			),
+			this.createDates(),
 			$("<p>", { class: "article-page__excerpt", text: this.post.excerpt }),
 			this.createTags()
+		);
+	}
+
+	createDates() {
+		const created = this.createDate("Created", this.post.createdAt);
+		const updated = this.createDate("Updated", this.post.updatedAt);
+		if (!created && !updated) return null;
+		return $("<p>", { class: "article-page__dates" }).append(created, updated);
+	}
+
+	createDate(label, value) {
+		if (typeof value !== "string") return null;
+		const date = new Date(value);
+		if (Number.isNaN(date.getTime())) return null;
+		const { day, month, year, hour, minute, second } = Object.fromEntries(
+			postDateFormat.formatToParts(date).map(part => [part.type, part.value])
+		);
+		const text = `${day} ${month} ${year} ${hour}:${minute}:${second}`;
+		return $("<span>").append(
+			`${label}: `,
+			$("<time>", { datetime: value, text })
 		);
 	}
 
@@ -78,6 +111,9 @@ export class ArticlePage {
 			case "paragraph": return $("<p>", { text: block.text });
 			case "heading": return $("<h2>", { text: block.text });
 			case "image": return this.createFigure(block);
+			case "code": return $("<pre>", { class: "article-page__code", tabindex: 0, "aria-label": "Code block" })
+				.append($("<code>", { text: block.text }));
+			case "quote": return $("<blockquote>", { class: "article-page__quote", text: block.text });
 			default: throw new Error("Unknown article block.");
 		}
 	}

@@ -65,6 +65,13 @@
 		background: var(--color-surface);
 
 		legend { padding-inline: 0.4rem; }
+
+		&[data-type="code"] textarea {
+			font-family: ui-monospace, monospace;
+			white-space: pre;
+			overflow-x: auto;
+			tab-size: 4;
+		}
 	}
 
 	&__field {

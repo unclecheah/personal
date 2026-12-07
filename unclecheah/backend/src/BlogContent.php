@@ -45,7 +45,7 @@ final class BlogContent
 		}
 		$block = (array) $block;
 		$type = $block['type'] ?? null;
-		if (in_array($type, ['paragraph', 'heading'], true) && is_string($block['text'] ?? null)) {
+		if (in_array($type, ['paragraph', 'heading', 'code', 'quote'], true) && is_string($block['text'] ?? null)) {
 			return ['type' => $type, 'text' => $block['text']];
 		}
 		if ($type === 'image') {

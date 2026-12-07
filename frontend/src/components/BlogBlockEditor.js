@@ -1,7 +1,7 @@
 import $ from "jquery";
 import { editorField, editorSelect } from "./BlogEditorField.js";
 
-const BLOCK_LABELS = { paragraph: "Paragraph", heading: "Heading", image: "Image" };
+const BLOCK_LABELS = { paragraph: "Paragraph", heading: "Heading", image: "Image", code: "Code", quote: "Quote" };
 
 export class BlogBlockEditor {
 	constructor(media) {
@@ -43,8 +43,11 @@ export class BlogBlockEditor {
 
 	blockFields(block) {
 		if (block.type !== "image") {
-			return editorField("Text", $("<textarea>", { name: "blockText", rows: block.type === "heading" ? 2 : 4 })
-				.val(block.text ?? ""));
+			const isCode = block.type === "code";
+			const $text = $("<textarea>", { name: "blockText", rows: block.type === "heading" ? 2 : 4 })
+				.val(block.text ?? "");
+			if (isCode) $text.attr("spellcheck", "false");
+			return editorField(isCode || block.type === "quote" ? BLOCK_LABELS[block.type] : "Text", $text);
 		}
 		return [
 			editorField("Image file", editorSelect("mediaId", this.media, block.mediaId, "Choose an image")),

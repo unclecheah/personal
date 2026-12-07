@@ -165,15 +165,20 @@ test("blog editor permissions, draft edits, and public publication", async t => 
 	const category = categories.find(option => option.name === "Teaching");
 	const image = media.find(option => option.name === "fixtures/paper-arrow.png");
 	assert.ok(category && image, "Import the sample blog fixtures before running this test.");
+	const code = { type: "code", text: '\nif (x < 2) {\n\tprint("<label>Sample</label>");\n\n}\n' };
+	const quote = { type: "quote", text: "First line.\n\nSecond line with <b>literal text</b>." };
 	const content = [
 		{ type: "paragraph", text: "Opening paragraph" },
 		{ type: "image", mediaId: Number(image.id), alt: "An arrow on graph paper", caption: "An ordered image block" },
-		{ type: "heading", text: "Next section" }
+		{ type: "heading", text: "Next section" },
+		code,
+		quote
 	];
 	const draft = { action: "save", revision: null, slug, title: "Editor draft", excerpt: "A draft", categoryId: Number(category.id), coverMediaId: Number(image.id), content };
 	assert.equal((await admin.request(save, 403, { body: draft, csrf: "" })).error.code, "invalid_csrf");
 	assert.equal((await admin.request(save, 400, { body: { ...draft, action: "publish" } })).error.code, "invalid_input");
 	assert.equal((await admin.request(save, 400, { body: { ...draft, content: {} } })).error.code, "invalid_input");
+	assert.equal((await admin.request(save, 400, { body: { ...draft, content: [{ type: "code", text: 123 }] } })).error.code, "invalid_input");
 	assert.equal((await admin.request(save, 400, { body: { ...draft, coverMediaId: 4294967295 } })).error.code, "invalid_media");
 	const created = await admin.request(save, 200, { body: draft });
 	assert.equal(created.status, "draft");
@@ -186,7 +191,7 @@ test("blog editor permissions, draft edits, and public publication", async t => 
 	assert.deepEqual((await admin.request(editorPost, 200)).post.content, content);
 	await guest.request(publicPost, 404);
 
-	const reordered = [content[2], content[0], content[1]];
+	const reordered = [content[2], content[0], code, quote, content[1]];
 	const edited = { ...draft, revision: created.revision, title: "Updated editor draft", content: reordered };
 	const saved = await admin.request(save, 200, { body: edited });
 	assert.deepEqual(saved.content, reordered);
@@ -198,8 +203,14 @@ test("blog editor permissions, draft edits, and public publication", async t => 
 	const published = await admin.request(save, 200, { body: publish });
 	assert.equal(published.status, "published");
 	const publicArticle = await guest.request(publicPost, 200);
-	assert.deepEqual(publicArticle.content.map(block => block.type), ["heading", "paragraph", "image"]);
-	assert.equal(publicArticle.content[2].imageSrc, "uploads/blog/fixtures/paper-arrow.png");
+	const utcTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+	assert.match(publicArticle.createdAt, utcTimestamp);
+	assert.match(publicArticle.updatedAt, utcTimestamp);
+	assert.ok(Date.parse(publicArticle.updatedAt) >= Date.parse(publicArticle.createdAt));
+	assert.deepEqual(publicArticle.content.map(block => block.type), ["heading", "paragraph", "code", "quote", "image"]);
+	assert.deepEqual(publicArticle.content[2], code);
+	assert.deepEqual(publicArticle.content[3], quote);
+	assert.equal(publicArticle.content[4].imageSrc, "uploads/blog/fixtures/paper-arrow.png");
 	assert.ok((await guest.request(publicList, 200)).some(post => post.slug === slug));
 	const liveEdit = { ...publish, revision: published.revision, title: "Published edit" };
 	assert.equal((await admin.request(save, 409, { body: { ...liveEdit, action: "save" } })).error.code, "publish_required");
@@ -207,6 +218,8 @@ test("blog editor permissions, draft edits, and public publication", async t => 
 	const updated = await guest.request(publicPost, 200);
 	assert.equal(updated.title, liveEdit.title);
 	assert.equal(updated.publishedAt, publicArticle.publishedAt);
+	assert.equal(updated.createdAt, publicArticle.createdAt);
+	assert.ok(Date.parse(updated.updatedAt) >= Date.parse(publicArticle.updatedAt));
 
 	const unpublish = { action: "unpublish", slug, revision: live.revision };
 	assert.equal((await guest.request(save, 401, { body: unpublish })).error.code, "sign_in_required");

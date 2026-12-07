@@ -137,30 +137,42 @@ test("the editor saves ordered blocks, publishes, and returns a post to Draft", 
 	form.elements.title.value = "Block test";
 	form.elements.slug.value = "block-test";
 	form.elements.categoryId.value = "1";
-	for (const type of ["paragraph", "heading", "image"]) {
+	for (const type of ["paragraph", "heading", "image", "code", "quote"]) {
 		[...form.querySelectorAll("button")].find(button => button.textContent === `Add ${type}`).click();
 	}
 	form.querySelector('[data-type="paragraph"] textarea').value = "Keep the introduction second.";
 	form.querySelector('[data-type="heading"] textarea').value = "A heading";
+	const code = "function example() {\n\treturn 1 < 2;\n\n}\n";
+	form.querySelector('[data-type="code"] textarea').value = code;
+	const quote = "First line.\n\nSecond line.";
+	form.querySelector('[data-type="quote"] textarea').value = quote;
 	form.elements.mediaId.value = "7";
 	form.elements.alt.value = "A paper arrow";
 	form.querySelector('[data-type="heading"] [data-move-up]').click();
+	form.querySelector('[data-type="code"] [data-move-up]').click();
+	form.querySelector('[data-type="quote"] [data-move-up]').click();
 	const save = form.querySelector('button[value="save"]');
 	assert.equal(form.querySelector('button[value="publish"]'), null);
 	form.requestSubmit(save);
 	await waitFor(() => document.querySelector('button[value="publish"]'));
 	assert.equal(window.location.hash, "#/editor/blog/edit/block-test");
-	assert.deepEqual(saves[0].content.map(block => block.type), ["heading", "paragraph", "image"]);
-	assert.equal(saves[0].content[2].alt, "A paper arrow");
+	assert.deepEqual(saves[0].content.map(block => block.type), ["heading", "paragraph", "code", "quote", "image"]);
+	assert.equal(saves[0].content[2].text, code);
+	assert.equal(saves[0].content[3].text, quote);
+	assert.equal(saves[0].content[4].alt, "A paper arrow");
 	assert.equal(saves[0].revision, null);
 	assert.equal(saves[0].action, "save");
 
 	const publish = document.querySelector('button[value="publish"]');
 	const editForm = publish.form;
+	assert.equal(editForm.querySelector('[data-type="code"] textarea').value, code);
+	assert.equal(editForm.querySelector('[data-type="quote"] textarea').value, quote);
 	editForm.requestSubmit(publish);
 	await waitFor(() => document.querySelector(".blog-editor__feedback").textContent === "Post published.");
 	assert.equal(saves[1].action, "publish");
 	assert.equal(saves[1].revision, "revision-1");
+	assert.equal(saves[1].content[2].text, code);
+	assert.equal(saves[1].content[3].text, quote);
 	assert.ok(document.querySelector('[href="#/blog/block-test"]'));
 
 	editForm.elements.title.value = "";
