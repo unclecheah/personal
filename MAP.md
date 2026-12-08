@@ -270,7 +270,7 @@ Store the article body in `blog_posts.body_json` as a JSON array. Each array ite
 
 | `type` | Required fields | Optional fields | Display |
 | --- | --- | --- | --- |
-| `paragraph` | `text` as a string | | A paragraph |
+| `paragraph` | `text` as a string | | A paragraph with normal word wrapping and preserved line breaks and blank lines |
 | `heading` | `text` as a string | | A level-two heading (`h2`) |
 | `code` | `text` as a string | | A monospace block with indentation and line breaks preserved |
 | `quote` | `text` as a string | | A block quote in the article font, with line breaks and word wrapping |

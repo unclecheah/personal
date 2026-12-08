@@ -49,6 +49,7 @@ test("homepage previews and the blog listing use the API order", async t => {
 });
 
 test("article renders blocks in order with accessible inline media and plain text", async t => {
+	const paragraph = "Alice: <b>Ready?</b>\nBob: Yes.\n\nAlice: Let’s go.";
 	const code = '\nif (a < b) {\n\tconsole.log("<em>Hello</em>");\n\n}\n';
 	const quote = "First line.\n\nA second line with <strong>literal text</strong>.";
 	const image = {
@@ -60,7 +61,7 @@ test("article renders blocks in order with accessible inline media and plain tex
 		return Response.json({
 			...summary,
 			content: [
-				{ type: "paragraph", text: "<b>First paragraph</b>" }, image,
+				{ type: "paragraph", text: paragraph }, image,
 				{ type: "heading", text: "Describe the move" }, { type: "code", text: code },
 				{ type: "quote", text: quote },
 				{ type: "paragraph", text: "Last paragraph" }
@@ -70,7 +71,7 @@ test("article renders blocks in order with accessible inline media and plain tex
 	assert.ok(document.querySelector(".article-page__media--placeholder"));
 	const body = document.querySelector(".article-page__body");
 	assert.deepEqual([...body.children].map(element => element.tagName), ["P", "FIGURE", "H2", "PRE", "BLOCKQUOTE", "P"]);
-	assert.equal(body.firstElementChild.textContent, "<b>First paragraph</b>");
+	assert.equal(body.firstElementChild.textContent, paragraph);
 	assert.equal(body.querySelector("b"), null);
 	assert.equal(body.querySelector("img").getAttribute("alt"), image.alt);
 	assert.equal(body.querySelector("img").getAttribute("src"), `/${image.imageSrc}`);
